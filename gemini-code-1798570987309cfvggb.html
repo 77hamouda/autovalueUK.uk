@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Value UK | Used Cars in the UK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-alt: #eef0f4;
+      --red: #b91c1c;
+      --red-hover: #991b1b;
+      --red-deep: #7f1d1d;
+      --red-soft: #fef2f2;
+      --navy: #1e3a8a;
+      --navy-hover: #172554;
+      --royal: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --crimson: #991b1b;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --border-strong: #cbd2dc;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --fs-heading: clamp(1.5rem, 2.8vw, 2.125rem);
+      --fs-body: 1rem;
+      --fs-sm: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --header-h: 72px;
+      --shadow-card: 0 12px 32px -12px rgba(127, 29, 29, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--fg); }
+    body { margin: 0; font-family: var(--font); font-size: var(--fs-body); line-height: 1.5; background: var(--bg); color: var(--fg); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ul, dl, dt, dd { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+    @media (min-width: 640px) { .container { padding-inline: 32px; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: 6px; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease); }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 40px; padding: 0 16px; }
+    .btn-primary { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-primary:hover { background: var(--red-hover); border-color: var(--red-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-royal { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-royal:hover { background: var(--navy-hover); border-color: var(--navy-hover); }
+    .btn-inverted { background: #fff; color: var(--red-hover); border-color: #fff; }
+    .btn-inverted:hover { background: var(--red-soft); border-color: var(--red-soft); }
+    .btn-outline { background: #fff; color: var(--red-hover); border-color: var(--red); }
+    .btn-outline:hover { background: var(--red-soft); }
+    .btn-outline-muted { background: #fff; color: var(--fg); border-color: var(--border-strong); }
+    .btn-outline-muted:hover { border-color: var(--royal); color: var(--navy); }
+    .btn-soft { background: var(--surface); color: var(--fg); border-color: var(--border); }
+    .btn-soft:hover { background: var(--surface-alt); }
+
+    .input, .select, .textarea { width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; color: var(--fg); font-size: var(--fs-sm); transition: border-color 160ms var(--ease), background-color 160ms var(--ease); }
+    .input, .select { height: 44px; padding: 0 12px; }
+    .textarea { padding: 10px 12px; min-height: 92px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--royal); }
+
+    .header { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--header-h); background: rgba(255, 255, 255, 0.97); color: var(--fg); border-top: 3px solid var(--red); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease); }
+    .header.is-hero-top { background: transparent; color: #fff; border-top-color: transparent; border-bottom-color: transparent; backdrop-filter: none; }
+    .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; color: var(--red-hover); }
+    .header.is-hero-top .brand-logo, .footer .brand-logo { color: #fff; }
+    .brand-wordmark { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.025em; }
+    .nav-desktop { display: none; align-items: center; gap: 26px; }
+    @media (min-width: 768px) { .nav-desktop { display: flex; } }
+    .nav-link { font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; transition: color 160ms var(--ease), opacity 160ms var(--ease); }
+    .nav-link:hover { opacity: 0.72; }
+    .nav-link.is-active { font-weight: 700; color: var(--red); }
+    .header.is-hero-top .nav-link.is-active { color: #fff; }
+    .header.is-hero-top .header-wa { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.85); }
+    .header.is-hero-top .header-wa:hover { background: #fff; color: var(--red-hover); }
+    .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; background: transparent; color: inherit; }
+    @media (min-width: 768px) { .menu-toggle { display: none; } }
+    .mobile-drawer { position: fixed; inset: var(--header-h) 0 auto 0; z-index: 49; background: #fff; color: var(--fg); border-bottom: 2px solid var(--red); padding: 12px 20px 24px; display: none; flex-direction: column; }
+    .mobile-drawer.is-open { display: flex; }
+    .mobile-nav-link { padding: 14px 0; border-bottom: 1px solid var(--surface); font-size: var(--fs-body); font-weight: 500; }
+    .mobile-actions { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+
+    .hero { position: relative; min-height: 100dvh; width: 100%; background: radial-gradient(circle at 22% 58%, rgba(185, 28, 28, 0.4), transparent 46%), radial-gradient(circle at 80% 56%, rgba(29, 78, 216, 0.22), transparent 44%), radial-gradient(ellipse 88% 60% at 50% 44%, #3d1216 0%, #1d0a0d 56%, #0d0709 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(var(--header-h) + 28px) 20px 30px; overflow: hidden; }
+    @media (min-width: 768px) { .hero { padding: calc(var(--header-h) + 34px) 32px 34px; } }
+    .hero-canvas-wrap { position: absolute; inset: 0; z-index: 0; cursor: grab; touch-action: pan-y; }
+    .hero-canvas-wrap:active { cursor: grabbing; }
+    .hero-canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+    .hero-top-vignette { position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(13, 7, 9, 0.88) 0%, rgba(13, 7, 9, 0.36) 58%, rgba(13, 7, 9, 0) 100%); }
+    .hero-bottom-vignette { position: absolute; inset: auto 0 0 0; height: 22%; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(13, 7, 9, 0.92) 0%, rgba(13, 7, 9, 0) 100%); }
+    .hero-inner { position: relative; z-index: 2; max-width: 960px; text-align: center; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .hero-inner a { pointer-events: auto; }
+    .hero-title { font-size: clamp(2.5rem, 6.4vw, 5.25rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; color: #fff; }
+    .hero-sub { margin-top: 18px; max-width: 520px; font-size: var(--fs-body); line-height: 1.55; color: #f3e8ea; }
+    .hero-cta { margin-top: 26px; }
+    .hero-stage-controls { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; margin-top: auto; padding-top: 270px; }
+    @media (min-width: 640px) { .hero-stage-controls { padding-top: 310px; } }
+    @media (min-width: 1024px) { .hero-stage-controls { padding-top: 330px; } }
+    .hero-model-tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 26px; border-bottom: 1px solid rgba(255, 255, 255, 0.24); }
+    .hero-model-tab { display: inline-flex; align-items: center; gap: 8px; padding: 0 2px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: rgba(255, 255, 255, 0.72); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; transition: color 180ms var(--ease), border-color 180ms var(--ease); }
+    .hero-model-tab:hover { color: #fff; }
+    .hero-model-tab.is-active { color: #fff; border-bottom-color: #ef4444; }
+    .color-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.6); }
+    .swatch-blue { background: #1d4ed8; }
+    .swatch-red { background: #dc2626; }
+    .swatch-white { background: #f8fafc; }
+
+    .section { padding-block: 72px; }
+    @media (min-width: 768px) { .section { padding-block: 92px; } }
+    .section-bordered { border-bottom: 1px solid var(--border); }
+    .section-tint { background: var(--surface); border-block: 1px solid var(--border); }
+    .section-head { display: flex; flex-direction: column; gap: 14px; }
+    @media (min-width: 640px) { .section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+    .section-title { font-size: var(--fs-heading); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; color: var(--fg); }
+    .section-desc { margin-top: 8px; max-width: 60ch; font-size: var(--fs-body); color: var(--muted); }
+    .text-link { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--royal); text-decoration: none; background: transparent; border: 0; padding: 0; transition: opacity 160ms var(--ease); }
+    .text-link:hover { opacity: 0.72; text-decoration: underline; text-underline-offset: 4px; }
+
+    .brand-mark { display: inline-flex; align-items: center; justify-content: center; color: inherit; flex-shrink: 0; }
+    .brand-mark svg { display: block; width: 100%; height: 100%; }
+    .brand-mark-tile { width: 48px; height: 32px; }
+    .brand-mark-card { width: 28px; height: 20px; color: var(--fg); }
+    .brand-mark-tab { width: 22px; height: 15px; }
+    .brand-mark-detail { width: 38px; height: 26px; color: var(--red-hover); }
+
+    .brands-grid { margin-top: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    @media (min-width: 640px) { .brands-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .brands-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .brand-tile { min-height: 146px; padding: 22px 20px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: #fff; color: var(--fg); transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+    .brand-tile:hover { background: var(--red-hover); color: #fff; }
+    .brand-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-tile-name { margin-top: 14px; font-size: var(--fs-body); font-weight: 600; letter-spacing: -0.015em; }
+    .brand-tile-arrow { color: #9ca3af; transition: color 180ms var(--ease); }
+    .brand-tile:hover .brand-tile-arrow { color: #fff; }
+    .brand-tile-count { margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); transition: color 180ms var(--ease); }
+    .brand-tile:hover .brand-tile-count { color: #fee2e2; }
+
+    .cars-grid { margin-top: 40px; display: grid; grid-template-columns: 1fr; gap: 40px 28px; }
+    @media (min-width: 640px) { .cars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .cars-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .car-card { display: flex; flex-direction: column; height: 100%; padding-bottom: 20px; border-bottom: 2px solid var(--border); transition: border-color 180ms var(--ease); }
+    .car-card:hover { border-bottom-color: var(--red); }
+    .car-card-media { aspect-ratio: 16 / 10; width: 100%; background: var(--surface); border-radius: 6px; overflow: hidden; }
+    .car-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 240ms var(--ease), opacity 200ms var(--ease); }
+    .car-card:hover .car-card-media img { transform: scale(1.03); }
+    .car-card.is-sold .car-card-media img { filter: grayscale(0.85); opacity: 0.78; }
+    .car-card-body { margin-top: 16px; display: flex; flex-direction: column; flex: 1; }
+    .car-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .car-card-brand-row { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--fs-sm); }
+    .car-card-model { margin-top: 4px; font-size: var(--fs-body); font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .car-card-price { font-size: var(--fs-body); font-weight: 700; color: var(--red-hover); flex-shrink: 0; }
+    .car-card-specs { margin-top: 8px; font-size: var(--fs-sm); color: var(--muted); }
+    .car-card-foot { margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-sm); }
+    .car-status { font-weight: 600; color: var(--navy); }
+    .car-status.is-sold { color: var(--crimson); text-decoration: line-through; }
+    .car-card-action { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--red); transition: transform 180ms var(--ease); }
+    .car-card:hover .car-card-action { transform: translateX(3px); }
+
+    .stats-section-grid { display: grid; grid-template-columns: 1fr; gap: 44px; align-items: center; }
+    @media (min-width: 960px) { .stats-section-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 64px; } }
+    .trust-list { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+    .trust-item { display: flex; align-items: center; gap: 12px; font-size: var(--fs-body); color: var(--fg); }
+    .trust-check { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--blue-soft); color: var(--royal); }
+    .stats-cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 10px; padding: 28px 18px; text-align: center; box-shadow: var(--shadow-card); }
+    .stat-card:nth-child(even) { border-top-color: var(--navy); }
+    @media (min-width: 640px) { .stat-card { padding: 34px 22px; } }
+    .stat-card-value { font-size: clamp(1.9rem, 3.6vw, 2.55rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; color: var(--red-hover); }
+    .stat-card:nth-child(even) .stat-card-value { color: var(--navy); }
+    .stat-card-label { margin-top: 8px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+
+    .finance-head { text-align: center; max-width: 620px; margin-inline: auto; }
+    .finance-card { margin: 38px auto 0; max-width: 940px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow-card); display: grid; grid-template-columns: 1fr; gap: 28px; }
+    @media (min-width: 768px) { .finance-card { padding: 36px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: stretch; } }
+    .finance-form { display: flex; flex-direction: column; gap: 18px; }
+    .finance-label { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+    .finance-input { background: var(--surface); border-color: var(--border); height: 48px; padding-inline: 14px; }
+    .finance-input:focus { background: #fff; border-color: var(--royal); }
+    .finance-result { border-radius: 12px; padding: 34px 28px; color: #fff; border-top: 4px solid var(--royal); background: linear-gradient(140deg, var(--red-deep) 0%, var(--red) 100%); display: flex; flex-direction: column; justify-content: center; }
+    .finance-result-label { font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, 0.88); }
+    .finance-result-amount { margin-top: 8px; font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: #fff; }
+    .finance-divider { margin-block: 28px 20px; height: 1px; background: rgba(255, 255, 255, 0.25); }
+    .finance-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .finance-sub-label { font-size: var(--fs-sm); color: rgba(255, 255, 255, 0.8); }
+    .finance-sub-value { margin-top: 4px; font-size: 1.125rem; font-weight: 600; color: #fff; }
+    .finance-foot-link { margin-top: 24px; text-align: center; }
+
+    .contact-band { display: flex; flex-direction: column; gap: 28px; }
+    @media (min-width: 900px) { .contact-band { flex-direction: row; align-items: center; justify-content: space-between; } }
+    .contact-band-actions { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 520px) { .contact-band-actions { flex-direction: row; } }
+
+    .page-pad { padding-top: calc(var(--header-h) + 44px); padding-bottom: 92px; }
+    .brand-tabs { margin-top: 28px; display: flex; align-items: center; gap: 24px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+    .brand-tab { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding-bottom: 12px; border-bottom: 2px solid transparent; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; transition: color 160ms var(--ease), border-color 160ms var(--ease); }
+    .brand-tab:hover { color: var(--red-hover); }
+    .brand-tab.is-active { color: var(--red-hover); font-weight: 600; border-bottom-color: var(--red); }
+    .filters-bar { margin-top: 24px; padding-block: 20px; border-block: 1px solid var(--border); }
+    .search-row { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .search-row { flex-direction: row; align-items: center; } }
+    .search-box { position: relative; flex: 1; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input { width: 100%; height: 44px; padding: 0 92px 0 40px; border-radius: 6px; border: 1px solid var(--border-strong); background: #fff; font-size: var(--fs-sm); transition: border-color 160ms var(--ease); }
+    .search-input:focus { outline: none; border-color: var(--royal); }
+    .search-submit { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); height: 32px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--red); color: #fff; font-size: var(--fs-sm); font-weight: 500; transition: background-color 160ms var(--ease); }
+    .search-submit:hover { background: var(--navy); }
+    .filters-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; font-size: var(--fs-sm); font-weight: 500; }
+    @media (min-width: 1024px) { .filters-toggle { display: none; } }
+    .filters-grid { margin-top: 14px; display: none; grid-template-columns: 1fr; gap: 12px; }
+    .filters-grid.is-open { display: grid; }
+    @media (min-width: 640px) { .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .filters-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .filters-meta { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); color: var(--muted); }
+    .empty-block { margin-top: 44px; padding: 44px 0; border-top: 1px solid var(--border); }
+
+    .detail-page { padding-top: var(--header-h); }
+    .sticky-bar { position: sticky; top: var(--header-h); z-index: 30; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); }
+    .sticky-bar-inner { padding-block: 12px; display: flex; flex-direction: column; gap: 4px; }
+    @media (min-width: 640px) { .sticky-bar-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; } }
+    .back-link { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 500; color: var(--royal); width: fit-content; transition: opacity 160ms var(--ease); }
+    .back-link:hover { opacity: 0.72; }
+    .sticky-title { font-size: var(--fs-sm); font-weight: 600; color: var(--fg); }
+    .sticky-price { font-size: var(--fs-sm); color: var(--muted); flex-shrink: 0; }
+    .sticky-price strong { color: var(--red-hover); font-weight: 700; }
+    .detail-wrap { padding-block: 36px 84px; }
+    .detail-heading { margin-bottom: 28px; display: flex; align-items: center; gap: 16px; }
+    .detail-title { font-size: var(--fs-heading); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--fg); }
+    .detail-meta { margin-top: 8px; font-size: var(--fs-sm); color: var(--muted); }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: start; }
+    @media (min-width: 1024px) { .detail-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 44px; } }
+    .detail-left { display: flex; flex-direction: column; gap: 40px; }
+    .detail-right { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 1024px) { .detail-right { position: sticky; top: 152px; } }
+
+    .gallery-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: var(--surface); border-radius: 8px; overflow: hidden; }
+    .gallery-main { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .gallery-arrow, .gallery-zoom { position: absolute; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 6px; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+    .gallery-arrow { top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.94); color: var(--fg); }
+    .gallery-arrow:hover { background: #fff; color: var(--red); }
+    .gallery-arrow.prev { left: 12px; }
+    .gallery-arrow.next { right: 12px; }
+    .gallery-zoom { right: 14px; bottom: 14px; background: rgba(153, 27, 27, 0.9); color: #fff; }
+    .gallery-zoom:hover { background: var(--red-deep); }
+    .gallery-thumbs-row { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .gallery-thumbs { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px; }
+    .gallery-thumb { width: 84px; aspect-ratio: 16 / 10; flex-shrink: 0; padding: 0; border: 2px solid transparent; border-radius: 4px; background: var(--surface); overflow: hidden; opacity: 0.6; transition: opacity 160ms var(--ease), border-color 160ms var(--ease); }
+    .gallery-thumb:hover { opacity: 0.95; }
+    .gallery-thumb.is-active { border-color: var(--red); opacity: 1; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-counter { font-size: var(--fs-sm); color: var(--muted); flex-shrink: 0; }
+
+    .specs-list { margin-top: 16px; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--border); }
+    @media (min-width: 640px) { .specs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .spec-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    @media (min-width: 640px) { .spec-row:nth-child(odd) { padding-right: 28px; } .spec-row:nth-child(even) { padding-left: 28px; } }
+    .spec-row dt { font-size: var(--fs-sm); color: var(--muted); }
+    .spec-row dd { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--fg); text-align: right; }
+    .prose { margin-top: 14px; max-width: 62ch; font-size: var(--fs-body); line-height: 1.65; color: #374151; white-space: pre-line; }
+
+    .price-summary { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border-strong); border-top: 3px solid var(--red); border-radius: 10px; background: #fff; overflow: hidden; }
+    .price-summary-cell { padding: 18px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .price-summary-cell + .price-summary-cell { border-left: 1px solid var(--border); background: var(--surface); }
+    .price-summary-amount { font-size: var(--fs-heading); font-weight: 700; letter-spacing: -0.025em; color: var(--red-hover); }
+    .price-summary-label { font-size: var(--fs-sm); font-weight: 600; color: var(--navy); }
+    .price-summary-note { margin-top: 2px; font-size: var(--fs-sm); color: var(--muted); }
+    .quick-contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .enquiry-panel { border: 1px solid var(--border-strong); border-radius: 10px; background: #fff; padding: 24px 20px; box-shadow: var(--shadow-card); }
+    @media (min-width: 640px) { .enquiry-panel { padding: 26px 24px; } }
+    .enquiry-heading { font-size: var(--fs-body); font-weight: 700; color: var(--fg); }
+    .enquiry-form { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: var(--fs-sm); font-weight: 500; color: var(--fg); }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 480px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    .three-col { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 480px) { .three-col { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .prefer-box { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: var(--fs-sm); }
+    .check-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--fs-sm); color: var(--fg); }
+    .check-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--red); flex-shrink: 0; margin: 0; }
+    .drawer-box { padding: 14px; border-left: 3px solid var(--royal); background: var(--surface); border-radius: 4px; display: flex; flex-direction: column; gap: 12px; }
+    .comments-toggle-wrap { border-top: 1px solid var(--border); padding-top: 12px; }
+    .comments-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--navy); transition: opacity 160ms var(--ease); }
+    .comments-toggle:hover { opacity: 0.7; }
+    .consent-copy { font-size: var(--fs-sm); line-height: 1.55; color: var(--muted); }
+    .consent-copy a { color: var(--royal); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .form-error { border: 1px solid var(--red); background: var(--red-soft); border-radius: 6px; padding: 10px 12px; font-size: var(--fs-sm); color: var(--red-deep); }
+    .form-success { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .related-section { margin-top: 72px; padding-top: 56px; border-top: 1px solid var(--border); }
+
+    .legal-wrap { max-width: 70ch; }
+    .legal-section { margin-top: 32px; }
+    .legal-section h2 { font-size: var(--fs-body); font-weight: 600; color: var(--red-hover); }
+    .legal-section p { margin-top: 10px; font-size: var(--fs-body); line-height: 1.65; color: #374151; }
+    .legal-section a { color: var(--royal); text-decoration: underline; text-underline-offset: 3px; }
+
+    .footer { background: var(--red-deep); color: #fff; border-top: 4px solid var(--royal); }
+    .footer-inner { padding-block: 64px 36px; }
+    .footer-grid { display: grid; grid-template-columns: 1fr; gap: 44px; padding-bottom: 48px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 5fr 3fr 4fr; } }
+    .footer-note { margin-top: 18px; max-width: 34ch; font-size: var(--fs-body); color: #fee2e2; }
+    .footer-hours { margin-top: 8px; font-size: var(--fs-sm); color: #fecaca; }
+    .footer-col-title { font-size: var(--fs-sm); font-weight: 600; color: #fff; }
+    .footer-links { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; font-size: var(--fs-sm); color: #fee2e2; }
+    .footer-links a { display: inline-flex; align-items: center; gap: 10px; width: fit-content; transition: color 160ms var(--ease); }
+    .footer-links a:hover { color: #93c5fd; }
+    .footer-bottom { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; font-size: var(--fs-sm); color: #fecaca; }
+    @media (min-width: 640px) { .footer-bottom { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(13, 7, 9, 0.85); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; padding: 16px; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 24px; } }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card { width: 100%; max-width: 560px; background: #fff; color: var(--fg); border-top: 4px solid var(--red); border-radius: 10px; padding: 28px 24px; }
+    @media (min-width: 640px) { .modal-card { padding: 34px 32px; } }
+    .modal-title { font-size: var(--fs-heading); font-weight: 700; letter-spacing: -0.025em; color: var(--fg); }
+    .modal-body { margin-top: 16px; font-size: var(--fs-sm); line-height: 1.65; color: #374151; }
+    .modal-body a { color: var(--royal); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .modal-actions { margin-top: 26px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 480px) { .modal-actions { grid-template-columns: 1fr 1fr; } }
+
+    .lightbox { position: fixed; inset: 0; z-index: 110; background: rgba(13, 7, 9, 0.96); color: #fff; display: none; flex-direction: column; padding: 18px; }
+    .lightbox.is-open { display: flex; }
+    .lightbox-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: var(--fs-sm); color: #e5e7eb; }
+    .lightbox-close { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #6b7280; border-radius: 6px; background: transparent; color: #fff; }
+    .lightbox-close:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .lightbox-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; margin-top: 16px; overflow: hidden; }
+    .lightbox-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; background: rgba(127, 29, 29, 0.8); border: 1px solid #991b1b; border-radius: 6px; color: #fff; }
+    .lightbox-nav:hover { background: #fff; border-color: #fff; color: var(--red-hover); }
+    .lightbox-nav.prev { left: 0; }
+    .lightbox-nav.next { right: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header id="site-header" class="header is-hero-top">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" aria-label="Auto Value UK home">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="4" stroke="currentColor" stroke-width="1.85" />
+          <path d="M7 20L12.1 8H15.9L21 20H18.2L14 9.9L9.8 20H7Z" fill="currentColor" />
+          <path d="M11 16.2H17" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <span id="header-brand-name" class="brand-wordmark">Auto Value UK</span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a href="#home" class="nav-link" data-nav="home">Home</a>
+        <a href="#cars" class="nav-link" data-nav="cars">Inventory</a>
+        <a href="#brands" class="nav-link" data-nav="brands">Brands</a>
+        <a href="#finance" class="nav-link" data-nav="finance">Finance</a>
+        <a id="header-wa-btn" href="https://wa.me/447888623769" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm header-wa">
+          <span class="wa-icon-slot"></span><span>WhatsApp</span>
+        </a>
+      </nav>
+      <button id="menu-toggle" type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <svg id="menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <line x1="3" y1="7" x2="21" y2="7" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="17" x2="21" y2="17" />
+        </svg>
+        <svg id="menu-icon-close" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
+    <a href="#home" class="mobile-nav-link" data-close-drawer="true">Home</a>
+    <a href="#cars" class="mobile-nav-link" data-close-drawer="true">Inventory</a>
+    <a href="#brands" class="mobile-nav-link" data-close-drawer="true">Brands</a>
+    <a href="#finance" class="mobile-nav-link" data-close-drawer="true">Finance</a>
+    <div class="mobile-actions">
+      <a id="mobile-wa-btn" href="https://wa.me/447888623769" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+        <span class="wa-icon-slot"></span><span>Message on WhatsApp</span>
+      </a>
+      <a id="mobile-call-btn" href="tel:+447888623769" class="btn btn-outline btn-block tabular">Call +44 7888 623769</a>
+    </div>
+  </div>
+
+  <main id="app" tabindex="-1"></main>
+  <footer id="site-footer" class="footer"></footer>
+
+  <div id="entry-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+    <div class="modal-card">
+      <h2 id="entry-modal-title" class="modal-title">Agreement before continuing</h2>
+      <p class="modal-body">
+        By submitting my contact information to AutoValue UK, I agree to receive communications from AutoValue UK, the vehicle’s seller and their agents. If I provide my phone number, I agree to receive calls and text messages (including automated messages). I can opt out at any time. I also agree to the
+        <a href="#terms">Terms of Use</a> and <a href="#privacy">Privacy Policy</a>.
+      </p>
+      <div class="modal-actions">
+        <button id="entry-accept-btn" type="button" class="btn btn-primary">I Agree</button>
+        <button id="entry-decline-btn" type="button" class="btn btn-outline">I Disagree</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full-screen photo viewer">
+    <div class="lightbox-top">
+      <span id="lightbox-caption" class="tabular"></span>
+      <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Close photo viewer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" />
+        </svg>
+      </button>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" />
+      <button id="lightbox-prev" type="button" class="lightbox-nav prev" aria-label="Previous photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+      </button>
+      <button id="lightbox-next" type="button" class="lightbox-nav next" aria-label="Next photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DECLINE_REDIRECT_URL = "https://www.google.com/search?sca_esv=a65b92b106851254&sxsrf=AKL5yDjYCZjCTnNTQrfhLnYEIpp3Kz3ZQw:1798320398620&udm=2&fbs=ACAhTvzltjLss1KfIvcWFn2pvDmejVJjPCLLiMenV_dMnkpCat2IvVQic81RWK2LEJgvNkHlV7qeAiOzTfrHRHzyBb9BT4qTv7h2Zp5_DqrI1Wxa0XnsfW6i8aiPVqt1oJ85mWAW_b_nxjdPdohjGCZMhXk6OaksX52LIll87hbihAb6pS233DuUG6MWUS_36zC58WEEK7ZaateCoY5TxKxoefBoaow2OJgBDrjcokzuA4M8vBaxcrawZ1iQAkkqr89Tmxe64-SQm9Rhl_S9N7Ee07-R1VdDCw&q=cats&sa=X&ved=2ahUKEwjQ5bTEgfKYAxX-b0EAHRH0ASYQtKgLegQIHBAB&biw=1366&bih=633&dpr=1";
+      const DEFAULT_SUPABASE_CONFIG = { url: "", anonKey: "" };
+      const KEYS = {
+        settings: "avuk_settings_v1", brands: "avuk_brands_v1", cars: "avuk_cars_v1",
+        enquiries: "avuk_enquiries_v1", supabase: "avuk_supabase_config_v1", consent: "avuk_entry_consent_2026_12_26"
+      };
+      const IDB_NAME = "avuk_media_db", IDB_STORE = "images", IDB_VERSION = 1;
+      const CONSENT_VERSION = "2026-12-26";
+      const FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Plug-in Hybrid", "Electric"];
+      const TIME_SLOTS = ["9:00 AM - 11:00 AM", "11:00 AM - 1:00 PM", "1:00 PM - 3:00 PM", "3:00 PM - 5:00 PM", "5:00 PM - 6:00 PM"];
+      const MAX_PRICES = [["Any price", ""], ["Up to £5,000", "5000"], ["Up to £10,000", "10000"], ["Up to £15,000", "15000"], ["Up to £20,000", "20000"], ["Up to £25,000", "25000"], ["Up to £35,000", "35000"], ["Up to £50,000", "50000"], ["Up to £75,000", "75000"], ["Up to £100,000", "100000"]];
+
+      const DEFAULT_SETTINGS = {
+        business_name: "Auto Value UK",
+        hero_headline: "Quality used cars, priced with clarity.",
+        hero_subheadline: "Selected UK vehicles presented with transparent GBP pricing and direct enquiries.",
+        whatsapp: "+44 7888 623769", phone: "+44 7888 623769", email: "autovalueuk@gmail.com",
+        tiktok_url: "https://www.tiktok.com/@autovalueuk?_r=1&_t=ZS-9CYetzN8hKj",
+        instagram_url: "https://www.instagram.com/autovalueuk?jplx=NTNxcTVhOXIwYWp0",
+        address: "United Kingdom. Viewings by appointment.",
+        opening_hours: "Mon to Sat: 9:00 AM to 6:00 PM | Sun: By appointment"
+      };
+
+      const DEFAULT_BRANDS = [
+        { id: "b-bmw", name: "BMW", slug: "bmw", sort_order: 1 },
+        { id: "b-audi", name: "Audi", slug: "audi", sort_order: 2 },
+        { id: "b-mercedes", name: "Mercedes", slug: "mercedes", sort_order: 3 },
+        { id: "b-ford", name: "Ford", slug: "ford", sort_order: 4 },
+        { id: "b-toyota", name: "Toyota", slug: "toyota", sort_order: 5 },
+        { id: "b-vw", name: "VW", slug: "vw", sort_order: 6 }
+      ];
+
+      const DEFAULT_CARS = [
+        { id: "11111111-1111-4111-8111-111111111102", brand_id: "b-bmw", model: "M4 Competition Coupe", year: 2022, mileage: 18400, fuel_type: "Petrol", gearbox: "Automatic", price: 54950, status: "available", colour: "Midnight Blue", engine_size: "3.0L", body_type: "Coupe", featured: true, deal_label: "Good Deal", deal_note: "Price checked", description: "BMW M4 Competition Coupe in deep metallic midnight blue with forged black wheels, carbon front splitter, laser-style LED headlights, and full main dealer history.", images: [], created_at: "2026-12-26T10:00:00.000Z" },
+        { id: "11111111-1111-4111-8111-111111111103", brand_id: "b-mercedes", model: "C-Class C300 AMG Line Coupe", year: 2021, mileage: 29400, fuel_type: "Petrol", gearbox: "Automatic", price: 26450, status: "available", colour: "Crimson Red", engine_size: "2.0L", body_type: "Coupe", featured: true, deal_label: "Fair Deal", deal_note: "Low mileage", description: "Metallic crimson red Mercedes-Benz C-Class Coupe featuring the vertical Panamericana grille, gloss black multi-spoke AMG wheels, reversing camera, and dual-zone climate control.", images: [], created_at: "2026-12-25T10:00:00.000Z" },
+        { id: "11111111-1111-4111-8111-111111111104", brand_id: "b-ford", model: "Focus ST-Line Hatchback", year: 2022, mileage: 24900, fuel_type: "Petrol", gearbox: "Manual", price: 16250, status: "available", colour: "Frozen White", engine_size: "1.0L", body_type: "Hatchback", featured: true, deal_label: "Great Deal", deal_note: "One owner", description: "Crisp Frozen White Ford Focus ST-Line hatchback with dark grey multi-spoke alloy wheels, honeycomb grille, rear privacy glass, heated windscreen, and lane assist.", images: [], created_at: "2026-12-24T10:00:00.000Z" },
+        { id: "11111111-1111-4111-8111-111111111101", brand_id: "b-audi", model: "A3 1.4 Tfsi 150 S Line 4dr S Tronic", year: 2015, mileage: 98511, fuel_type: "Petrol", gearbox: "Automatic", price: 8450, status: "available", colour: "Glacier White", engine_size: "1.4L", body_type: "Saloon", featured: true, deal_label: "Fair Deal", deal_note: "Price checked", description: "2015 Audi A3 1.4 TFSI 150 S Line 4dr S Tronic finished in Glacier White. Smooth automatic gearbox, S Line interior trim, dual-zone climate control, rear parking sensors, and Bluetooth.", images: [], created_at: "2026-12-23T10:00:00.000Z" },
+        { id: "11111111-1111-4111-8111-111111111105", brand_id: "b-toyota", model: "Corolla Icon Tech", year: 2022, mileage: 19600, fuel_type: "Hybrid", gearbox: "Automatic", price: 18495, status: "available", colour: "Pure White", engine_size: "1.8L", body_type: "Hatchback", featured: true, deal_label: "Great Deal", deal_note: "Low running cost", description: "Self-charging hybrid offering low running costs and smooth city driving. Equipped with adaptive cruise control, parking sensors, and reversing camera.", images: [], created_at: "2026-12-22T10:00:00.000Z" },
+        { id: "11111111-1111-4111-8111-111111111106", brand_id: "b-vw", model: "Golf GTI", year: 2020, mileage: 41200, fuel_type: "Petrol", gearbox: "Automatic", price: 22995, status: "sold", colour: "Deep Black Pearl", engine_size: "2.0L", body_type: "Hatchback", featured: false, deal_label: "", deal_note: "", description: "Enthusiast-owned Golf GTI with full main dealer history, adaptive chassis control, and Tartan sports seats. Recently sold.", images: [], created_at: "2026-12-21T10:00:00.000Z" }
+      ];
+
+      const ICONS = {
+        wa: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.92 9.92 0 0 0-8.46 15.1L2 22l5.05-1.54A9.93 9.93 0 1 0 12.04 2Zm5.82 14.08c-.25.7-1.45 1.34-2 1.42-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.62-2.97-1.28-4.91-4.3-5.06-4.5-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37h.57c.18 0 .42-.07.66.5.25.59.84 2.04.91 2.19.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.08.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.01.96.3.15.49.22.57.35.07.12.07.72-.18 1.42Z"/></svg>',
+        tt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 0 0-.86-.06A6.34 6.34 0 0 0 3.14 15.7a6.34 6.34 0 0 0 10.82 4.48 6.3 6.3 0 0 0 1.86-4.49V8.81a8.26 8.26 0 0 0 4.84 1.56V6.93a4.85 4.85 0 0 1-1.07-.24Z"/></svg>',
+        ig: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+        phone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+        mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
+        text: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        arrR: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+        arrUR: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>',
+        chevL: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
+        chevR: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+        search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+        filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        swap: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+        plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        expand: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+        tick: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+        check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>'
+      };
+
+      const gbpFmt = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+      const numFmt = new Intl.NumberFormat("en-GB");
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const generateRandomStats = () => ({ customers: randInt(940, 1780), inStock: randInt(38, 84), satisfaction: randInt(95, 99), years: randInt(5, 9) });
+
+      const state = {
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        brands: [], cars: [], sb: null, gallery: [], galleryIdx: 0, galleryTitle: "",
+        mobileFiltersOpen: false, heroFocus: "all", disposeHero3D: null,
+        financePrice: 25000, stats: generateRandomStats()
+      };
+
+      let sync = null;
+      try {
+        if ("BroadcastChannel" in window) {
+          sync = new BroadcastChannel("avuk_sync");
+          sync.onmessage = () => initSupabase().then(loadAll).then(renderRoute);
+        }
+      } catch (e) {}
+
+      const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const safeUrl = (raw) => {
+        const v = String(raw || "").trim();
+        if (!v) return "#";
+        if (v.startsWith("data:image/") || v.startsWith("blob:") || v.startsWith("tel:") || v.startsWith("sms:") || v.startsWith("mailto:")) return v;
+        try { const u = new URL(v); return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : "#"; }
+        catch (e) { return "#"; }
+      };
+      const fmtGBP = (n) => Number.isFinite(Number(n)) ? gbpFmt.format(Number(n)) : "£0";
+      const fmtMiles = (n) => Number.isFinite(Number(n)) ? numFmt.format(Number(n)) + " mi" : "0 mi";
+      const telHref = (p) => { const c = String(p || "").replace(/[^\d+]/g, ""); return c ? "tel:" + c : "#"; };
+      const smsHref = (p, body) => { const c = String(p || "").replace(/[^\d+]/g, ""); return c ? "sms:" + c + "?body=" + encodeURIComponent(body || "") : "#"; };
+      const waDigits = (w) => {
+        let d = String(w || "").replace(/\D/g, "");
+        if (d.startsWith("00")) d = d.slice(2);
+        else if (d.startsWith("0") && d.length === 11) d = "44" + d.slice(1);
+        return d;
+      };
+      const waUrl = (w, msg) => { const d = waDigits(w); return d ? "https://wa.me/" + d + (msg ? "?text=" + encodeURIComponent(msg) : "") : "#"; };
+
+      const blobUrlCache = new Map();
+      let idbPromise = null;
+
+      function openMediaDb() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable."));
+          const req = window.indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE, { keyPath: "id" }); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return idbPromise;
+      }
+
+      async function hydrateLocalImages(cars) {
+        const activeIds = new Set(), missingIds = [];
+        for (const car of cars || []) {
+          for (const img of car?.images || []) {
+            if (img?.url && img.url.startsWith("idb://")) {
+              const id = img.url.slice(6);
+              activeIds.add(id);
+              if (!blobUrlCache.has(id)) missingIds.push(id);
+            }
+          }
+        }
+        for (const [id, objUrl] of blobUrlCache.entries()) {
+          if (!activeIds.has(id)) { URL.revokeObjectURL(objUrl); blobUrlCache.delete(id); }
+        }
+        if (!missingIds.length) return;
+        let db;
+        try { db = await openMediaDb(); } catch (e) { return; }
+        for (const id of missingIds) {
+          try {
+            const rec = await new Promise((resolve) => {
+              const tx = db.transaction(IDB_STORE, "readonly");
+              const req = tx.objectStore(IDB_STORE).get(id);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            });
+            if (rec?.blob) blobUrlCache.set(id, URL.createObjectURL(rec.blob));
+          } catch (e) {}
+        }
+      }
+
+      function resolveCarImgUrl(raw) {
+        const v = String(raw || "").trim();
+        if (!v) return "";
+        if (v.startsWith("idb://")) return blobUrlCache.get(v.slice(6)) || "";
+        return safeUrl(v);
+      }
+
+      function getBrandLogoSvg(brandObjOrName) {
+        const raw = typeof brandObjOrName === "string" ? brandObjOrName : (brandObjOrName?.slug || brandObjOrName?.name || "");
+        const key = String(raw).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (key === "bmw") return '<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2.2"/><circle cx="20" cy="20" r="11.5" stroke="currentColor" stroke-width="1.6"/><path d="M20 8.5A11.5 11.5 0 0 0 8.5 20H20V8.5Z" fill="currentColor"/><path d="M20 31.5A11.5 11.5 0 0 0 31.5 20H20V31.5Z" fill="currentColor"/></svg>';
+        if (key === "audi") return '<svg viewBox="0 0 68 28" fill="none"><circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="2.4"/><circle cx="27.3" cy="14" r="9.5" stroke="currentColor" stroke-width="2.4"/><circle cx="40.6" cy="14" r="9.5" stroke="currentColor" stroke-width="2.4"/><circle cx="54" cy="14" r="9.5" stroke="currentColor" stroke-width="2.4"/></svg>';
+        if (key === "mercedes" || key === "mercedesbenz") return '<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2.2"/><path d="M20 3.5L22.6 18.6L35 28.6L20 22.8L5 28.6L17.4 18.6L20 3.5Z" fill="currentColor"/></svg>';
+        if (key === "vw" || key === "volkswagen") return '<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2.2"/><path d="M12.2 7.2L18.2 19.6H21.8L27.8 7.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14.5L15.6 31.8L20 22.2L24.4 31.8L32 14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        if (key === "toyota") return '<svg viewBox="0 0 56 36" fill="none"><ellipse cx="28" cy="18" rx="25" ry="15" stroke="currentColor" stroke-width="2.3"/><ellipse cx="28" cy="18" rx="7.2" ry="14" stroke="currentColor" stroke-width="2.1"/><ellipse cx="28" cy="12" rx="16.5" ry="5.5" stroke="currentColor" stroke-width="2.1"/></svg>';
+        if (key === "ford") return '<svg viewBox="0 0 64 32" fill="none"><ellipse cx="32" cy="16" rx="30" ry="13.5" stroke="currentColor" stroke-width="2.2"/><ellipse cx="32" cy="16" rx="26.5" ry="10.2" stroke="currentColor" stroke-width="1"/><text x="32" y="21" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="14.5">Ford</text></svg>';
+        if (key === "porsche") return '<svg viewBox="0 0 36 42" fill="none"><path d="M6 4H30V22C30 30 24.5 35.5 18 39C11.5 35.5 6 30 6 22V4Z" stroke="currentColor" stroke-width="2.2"/><line x1="6" y1="18" x2="30" y2="18" stroke="currentColor" stroke-width="1.6"/><line x1="18" y1="10" x2="18" y2="39" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="10" width="12" height="8" fill="currentColor"/></svg>';
+        if (key === "tesla") return '<svg viewBox="0 0 40 40" fill="none"><path d="M6 10.5C13.5 7 26.5 7 34 10.5L32.4 13.8C26.5 11.4 13.5 11.4 7.6 13.8L6 10.5Z" fill="currentColor"/><path d="M12.5 15.6C16.2 14.3 23.8 14.3 27.5 15.6L20 35L12.5 15.6Z" fill="currentColor"/></svg>';
+        const label = (typeof brandObjOrName === "string" ? brandObjOrName : (brandObjOrName?.name || "AV")).trim();
+        const initials = label.split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase() || "AV";
+        return `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17.5" stroke="currentColor" stroke-width="2.1"/><text x="20" y="24.5" text-anchor="middle" fill="currentColor" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="12.5">${esc(initials)}</text></svg>`;
+      }
+
+      const brandMarkHtml = (brand, cls) => `<span class="brand-mark ${cls}" aria-hidden="true">${getBrandLogoSvg(brand)}</span>`;
+      const getBrand = (id) => state.brands.find((b) => b.id === id) || null;
+      const getTitle = (car) => [car.year, getBrand(car.brand_id)?.name || "", car.model].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+      const enquiryMsg = (car) => [
+        `Hello ${state.settings.business_name}, I am enquiring about the ${getTitle(car)}${car.status === "sold" ? " (listed as Sold, asking about similar stock)" : ""}.`,
+        `Price: ${fmtGBP(car.price)} | Mileage: ${fmtMiles(car.mileage)}`, "Is this vehicle available to view?"
+      ].join("\n");
+
+      function studioSvg(car, angle) {
+        const brand = (getBrand(car.brand_id)?.name || "AUTO VALUE").toUpperCase();
+        const col = String(car.colour || "").toLowerCase();
+        let bg = "#f4f5f7", floor = "#e2e6ec", fg = "#111827", bodyFill = "#ffffff", glassFill = "#cbd5e1", rimStroke = "#1f2937";
+        if (/midnight|blue/.test(col)) { bg = "#0b1a3d"; floor = "#132959"; fg = "#fff"; bodyFill = "#113080"; glassFill = "#060e20"; rimStroke = "#0a0d14"; }
+        else if (/crimson|red/.test(col)) { bg = "#210b0e"; floor = "#381217"; fg = "#fff"; bodyFill = "#a8101c"; glassFill = "#12080a"; rimStroke = "#111"; }
+        else if (/black|obsidian|deep/.test(col)) { bg = "#141013"; floor = "#26181c"; fg = "#fff"; bodyFill = "#1d1a1f"; glassFill = "#374151"; rimStroke = "#9ca3af"; }
+        const hatch = /hatch/.test(String(car.body_type || "").toLowerCase());
+        let shape = "";
+        if (angle === 0) {
+          const p = hatch ? "M130 296L152 246L236 226L338 156L552 156L622 224L668 238L684 296Z" : "M108 296L132 242L248 224L350 154L536 154L636 222L696 238L712 296Z";
+          const g = hatch ? "M256 222L346 168L538 168L598 222Z" : "M272 220L356 166L524 166L608 220Z";
+          shape = `<rect y="304" width="800" height="196" fill="${floor}"/><path d="${p}" fill="${bodyFill}" stroke="${fg}" stroke-width="2" stroke-linejoin="round"/><path d="${g}" fill="${glassFill}" stroke="${fg}" stroke-width="1.4" opacity="0.9"/><circle cx="242" cy="296" r="46" fill="#0d1320" stroke="${rimStroke}" stroke-width="3"/><circle cx="242" cy="296" r="25" fill="none" stroke="#dce5f2" stroke-width="2"/><circle cx="576" cy="296" r="46" fill="#0d1320" stroke="${rimStroke}" stroke-width="3"/><circle cx="576" cy="296" r="25" fill="none" stroke="#dce5f2" stroke-width="2"/>`;
+        } else if (angle === 1) {
+          shape = `<rect y="312" width="800" height="188" fill="${floor}"/><path d="M220 296V232L262 152H538L580 232V296Z" fill="${bodyFill}" stroke="${fg}" stroke-width="2"/><path d="M274 166H526L556 226H244Z" fill="${glassFill}" stroke="${fg}" stroke-width="1.4"/><rect x="252" y="244" width="70" height="18" fill="#fff" opacity="0.88"/><rect x="478" y="244" width="70" height="18" fill="#fff" opacity="0.88"/><rect x="342" y="252" width="116" height="36" fill="#0a0f1a" stroke="${fg}" stroke-width="1.4"/>`;
+        } else {
+          shape = `<rect y="320" width="800" height="180" fill="${floor}"/><rect x="190" y="168" width="420" height="164" rx="12" fill="${bodyFill}" stroke="${fg}" stroke-width="2"/><circle cx="315" cy="250" r="48" fill="none" stroke="${fg}" stroke-width="2"/><rect x="415" y="218" width="142" height="64" rx="6" fill="${glassFill}" stroke="${fg}" stroke-width="1.5"/>`;
+        }
+        const label = angle === 0 ? "SIDE PROFILE" : angle === 1 ? "FRONT VIEW" : "CABIN VIEW";
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500"><rect width="800" height="500" fill="${bg}"/>${shape}<text x="48" y="452" fill="${fg}" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" letter-spacing="0.06em">${esc(brand + "  " + car.year)}</text><text x="752" y="452" text-anchor="end" fill="${fg}" opacity="0.72" font-family="Inter,Arial,sans-serif" font-size="13" letter-spacing="0.08em">${label}</text></svg>`);
+      }
+
+      function carImages(car) {
+        const list = (Array.isArray(car.images) ? car.images : [])
+          .map((i) => Object.assign({}, i, { resolved: resolveCarImgUrl(i?.url) }))
+          .filter((i) => i.resolved && i.resolved !== "#")
+          .sort((a, b) => (Boolean(a.is_cover) !== Boolean(b.is_cover) ? (a.is_cover ? -1 : 1) : (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)));
+        return list.length ? list.map((i) => i.resolved) : [studioSvg(car, 0), studioSvg(car, 1), studioSvg(car, 2)];
+      }
+
+      function initTrioShowroom(container, initialFocus) {
+        if (!container) return () => {};
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let disposed = false, rafId = 0;
+
+        function bootThree() {
+          const THREE = window.THREE;
+          if (!THREE || !container.isConnected || disposed) return false;
+          let renderer;
+          try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" }); }
+          catch (e) { return false; }
+
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.24;
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          container.innerHTML = "";
+          container.appendChild(renderer.domElement);
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
+
+          const ec = document.createElement("canvas"); ec.width = 1024; ec.height = 512;
+          const ex = ec.getContext("2d");
+          const sg = ex.createLinearGradient(0, 0, 0, 512);
+          sg.addColorStop(0, "#240a0e"); sg.addColorStop(0.5, "#3b151a"); sg.addColorStop(0.52, "#130b12"); sg.addColorStop(1, "#0a070b");
+          ex.fillStyle = sg; ex.fillRect(0, 0, 1024, 512);
+          ex.fillStyle = "#ffffff"; ex.fillRect(100, 26, 824, 34);
+          ex.fillStyle = "#fef2f2"; ex.fillRect(50, 88, 924, 18);
+          ex.fillStyle = "rgba(219,234,254,0.68)"; ex.fillRect(140, 138, 744, 14);
+          const hg = ex.createLinearGradient(0, 206, 0, 304);
+          hg.addColorStop(0, "rgba(255,255,255,0)"); hg.addColorStop(0.45, "rgba(255,245,245,0.85)");
+          hg.addColorStop(0.65, "rgba(210,225,248,0.45)"); hg.addColorStop(1, "rgba(255,255,255,0)");
+          ex.fillStyle = hg; ex.fillRect(0, 206, 1024, 98);
+          ex.fillStyle = "rgba(255,255,255,0.92)"; ex.fillRect(42, 120, 34, 210); ex.fillRect(948, 120, 34, 210);
+          const envTex = new THREE.CanvasTexture(ec);
+          envTex.mapping = THREE.EquirectangularReflectionMapping;
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          pmrem.compileEquirectangularShader();
+          const envRT = pmrem.fromEquirectangular(envTex);
+          scene.environment = envRT.texture;
+          envTex.dispose(); pmrem.dispose();
+
+          scene.add(new THREE.AmbientLight(0xf3ecee, 0.44));
+          const key = new THREE.DirectionalLight(0xffffff, 2.35); key.position.set(5, 10, 7); scene.add(key);
+          const blueRim = new THREE.DirectionalLight(0x93c5fd, 1.35); blueRim.position.set(-7, 5, -6); scene.add(blueRim);
+          const redFill = new THREE.PointLight(0xfca5a5, 0.95, 22); redFill.position.set(-5.8, 2.2, 3.2); scene.add(redFill);
+          const whtFill = new THREE.PointLight(0xffffff, 1.25, 24); whtFill.position.set(5.8, 2.4, 3.6); scene.add(whtFill);
+
+          const stage = new THREE.Group(); scene.add(stage);
+          const floor = new THREE.Mesh(new THREE.CircleGeometry(7.2, 96), new THREE.MeshPhysicalMaterial({ color: 0x160a0d, metalness: 0.58, roughness: 0.24, clearcoat: 0.88, clearcoatRoughness: 0.16 }));
+          floor.rotation.x = -Math.PI / 2; stage.add(floor);
+          [4.35, 5.75, 7.12].forEach((r, i) => {
+            const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + (i === 0 ? 0.02 : 0.012), 120), new THREE.MeshBasicMaterial({ color: i === 1 ? 0x93c5fd : 0xffffff, transparent: true, opacity: i === 0 ? 0.26 : i === 1 ? 0.14 : 0.2, side: THREE.DoubleSide }));
+            ring.rotation.x = -Math.PI / 2; ring.position.y = 0.004; stage.add(ring);
+          });
+
+          const shc = document.createElement("canvas"); shc.width = 512; shc.height = 256;
+          const shx = shc.getContext("2d");
+          const shg = shx.createRadialGradient(256, 128, 30, 256, 128, 238);
+          shg.addColorStop(0, "rgba(0,0,0,0.88)"); shg.addColorStop(0.65, "rgba(0,0,0,0.48)"); shg.addColorStop(1, "rgba(0,0,0,0)");
+          shx.fillStyle = shg; shx.fillRect(0, 0, 512, 256);
+          const shadowTex = new THREE.CanvasTexture(shc);
+
+          const tireMat = new THREE.MeshStandardMaterial({ color: 0x15171c, metalness: 0.06, roughness: 0.88 });
+          const matte = new THREE.MeshStandardMaterial({ color: 0x101319, metalness: 0.2, roughness: 0.86 });
+          const carbon = new THREE.MeshPhysicalMaterial({ color: 0x1a1e26, metalness: 0.36, roughness: 0.52, clearcoat: 0.5 });
+          const chrome = new THREE.MeshStandardMaterial({ color: 0xe6edf7, metalness: 0.96, roughness: 0.12, envMapIntensity: 1.7 });
+          const rotorMat = new THREE.MeshStandardMaterial({ color: 0x8792a3, metalness: 0.86, roughness: 0.34 });
+          const glass = new THREE.MeshPhysicalMaterial({ color: 0x050912, metalness: 0.95, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2 });
+          const glassLight = new THREE.MeshPhysicalMaterial({ color: 0x162235, metalness: 0.82, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.7 });
+          const ledW = new THREE.MeshBasicMaterial({ color: 0xffffff });
+          const ledR = new THREE.MeshBasicMaterial({ color: 0xe61e2a });
+          const fordBlue = new THREE.MeshStandardMaterial({ color: 0x0c347e, metalness: 0.65, roughness: 0.25 });
+
+          const addShadow = (parent, w, d) => {
+            const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+            p.rotation.x = -Math.PI / 2; p.position.y = 0.01; parent.add(p);
+          };
+
+          function addWheel(parent, x, y, z, r, tw, spokes, spokeMat, lipMat, calCol, isF, side) {
+            const wg = new THREE.Group(); wg.position.set(x, y, z);
+            const tubeR = r * 0.24, mainR = r - tubeR;
+            wg.add(new THREE.Mesh(new THREE.TorusGeometry(mainR, tubeR, 18, 44), tireMat));
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(mainR - 0.008, mainR - 0.008, tw, 36), matte); barrel.rotation.x = Math.PI / 2; wg.add(barrel);
+            const lip = new THREE.Mesh(new THREE.TorusGeometry(mainR - 0.006, 0.014, 10, 44), lipMat); lip.position.z = side * (tw / 2 - 0.008); wg.add(lip);
+            const rot = new THREE.Mesh(new THREE.CylinderGeometry(mainR * 0.72, mainR * 0.72, 0.03, 28), rotorMat); rot.rotation.x = Math.PI / 2; rot.position.z = side * (tw * 0.14); wg.add(rot);
+            const cal = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.16, 0.065), new THREE.MeshStandardMaterial({ color: calCol, metalness: 0.5, roughness: 0.35 })); cal.position.set(isF ? -mainR * 0.54 : mainR * 0.54, 0.05, side * (tw * 0.2)); wg.add(cal);
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.05, 18), chrome); hub.rotation.x = Math.PI / 2; hub.position.z = side * (tw / 2 - 0.018); wg.add(hub);
+            for (let s = 0; s < spokes; s++) {
+              const sp = new THREE.Mesh(new THREE.BoxGeometry(0.022, mainR * 1.88, 0.025), spokeMat);
+              sp.position.z = side * (tw / 2 - 0.02); sp.rotation.z = (s / spokes) * Math.PI * 2; wg.add(sp);
+            }
+            parent.add(wg);
+          }
+
+          function extrudeBody(pts, depth, bevelT) {
+            const g = new THREE.ExtrudeGeometry(pts, { depth, bevelEnabled: true, bevelThickness: bevelT, bevelSize: 0.06, bevelSegments: 6, curveSegments: 28 });
+            g.translate(0, 0, -depth / 2);
+            return g;
+          }
+
+          function makeShell(fX, rX, wR, aR, noseX, tailX, hoodY, beltY, tailY, tailDropY, baseY) {
+            const sh = new THREE.Shape();
+            sh.moveTo(noseX, baseY);
+            sh.quadraticCurveTo(noseX + 0.14, baseY + 0.24, noseX + 0.04, hoodY);
+            sh.quadraticCurveTo(noseX - 0.56, hoodY + 0.18, 0.7, beltY);
+            sh.lineTo(tailX + 0.32, tailY);
+            sh.quadraticCurveTo(tailX, tailY - 0.04, tailX - 0.04, tailDropY);
+            sh.quadraticCurveTo(tailX - 0.04, baseY + 0.14, tailX + 0.1, baseY + 0.02);
+            sh.lineTo(rX - aR, baseY + 0.02); sh.lineTo(rX - aR, wR);
+            sh.absarc(rX, wR, aR, Math.PI, 0, true);
+            sh.lineTo(rX + aR, baseY); sh.lineTo(fX - aR, baseY); sh.lineTo(fX - aR, wR);
+            sh.absarc(fX, wR, aR, Math.PI, 0, true);
+            sh.lineTo(fX + aR, baseY); sh.closePath();
+            return sh;
+          }
+
+          function buildBmw() {
+            const g = new THREE.Group();
+            const paint = new THREE.MeshPhysicalMaterial({ color: 0x0e2a7c, metalness: 0.9, roughness: 0.13, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.85 });
+            const blkSpoke = new THREE.MeshStandardMaterial({ color: 0x161920, metalness: 0.85, roughness: 0.24 });
+            const fX = 1.38, rX = -1.36, wR = 0.35, aR = 0.42;
+            g.add(new THREE.Mesh(extrudeBody(makeShell(fX, rX, wR, aR, 2.24, -2.2, 0.66, 0.88, 0.92, 0.68, 0.18), 1.62, 0.12), paint));
+            const u = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.18, 1.48), matte); u.position.set(0.02, 0.2, 0); g.add(u);
+            [fX, rX].forEach((wx) => { const wl = new THREE.Mesh(new THREE.CylinderGeometry(aR + 0.015, aR + 0.015, 1.72, 28), matte); wl.rotation.x = Math.PI / 2; wl.position.set(wx, wR, 0); g.add(wl); });
+            const cab = new THREE.Shape(); cab.moveTo(0.72, 0.84); cab.quadraticCurveTo(0.32, 1.24, -0.18, 1.3); cab.quadraticCurveTo(-0.74, 1.31, -1.2, 1.22); cab.quadraticCurveTo(-1.58, 1.1, -1.88, 0.9); cab.closePath();
+            g.add(new THREE.Mesh(extrudeBody(cab, 1.28, 0.08), glass));
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 1.2), carbon); roof.position.set(-0.56, 1.32, 0); g.add(roof);
+            [-0.24, 0.24].forEach((z) => { const r = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.035, 0.12), paint); r.position.set(1.42, 0.8, z); r.rotation.z = -0.13; g.add(r); });
+            [-0.22, 0.22].forEach((kz) => {
+              const s = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.34), matte); s.position.set(2.34, 0.42, kz); s.rotation.z = 0.08; g.add(s);
+              for (let k = -3; k <= 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.018, 0.28), carbon); b.position.set(2.385, 0.42 + k * 0.055, kz); g.add(b); }
+            });
+            const sp = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.036, 1.92), carbon); sp.position.set(2.14, 0.15, 0); g.add(sp);
+            [-1, 1].forEach((sd) => {
+              const intk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.36), matte); intk.position.set(2.26, 0.34, sd * 0.68); intk.rotation.y = sd * -0.26; g.add(intk);
+              const lmp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.078, 0.38), matte); lmp.position.set(2.14, 0.63, sd * 0.64); lmp.rotation.y = sd * -0.3; lmp.rotation.z = -0.12; g.add(lmp);
+              [0.56, 0.72].forEach((off) => { const d = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.12), ledW); d.position.set(off === 0.56 ? 2.24 : 2.19, 0.625, sd * off); d.rotation.y = sd * -0.3; g.add(d); });
+              const mr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.085, 0.2), carbon); mr.position.set(0.46, 0.94, sd * 0.94); g.add(mr);
+              const sk = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.04, 0.12), carbon); sk.position.set(0.01, 0.16, sd * 0.9); g.add(sk);
+              const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.052, 0.44), ledR); tl.position.set(-2.27, 0.76, sd * 0.58); g.add(tl);
+            });
+            const lip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.032, 1.5), carbon); lip.position.set(-2.19, 0.95, 0); lip.rotation.z = -0.25; g.add(lip);
+            [-0.58, -0.44, 0.44, 0.58].forEach((ez) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 16), chrome); p.rotation.z = Math.PI / 2; p.position.set(-2.26, 0.24, ez); g.add(p); });
+            const bdg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 24), chrome); bdg.position.set(2.14, 0.72, 0); bdg.rotation.z = -0.42; g.add(bdg);
+            [[fX, 0.85, true, 1], [fX, -0.85, true, -1], [rX, 0.86, false, 1], [rX, -0.86, false, -1]].forEach(([x, z, f, s]) => addWheel(g, x, wR, z, wR, 0.24, 10, blkSpoke, blkSpoke, 0x1d4ed8, f, s));
+            addShadow(g, 5.4, 2.65);
+            return g;
+          }
+
+          function buildMercedes() {
+            const g = new THREE.Group();
+            const paint = new THREE.MeshPhysicalMaterial({ color: 0xa6101c, metalness: 0.86, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.85 });
+            const blkSpoke = new THREE.MeshStandardMaterial({ color: 0x151518, metalness: 0.86, roughness: 0.25 });
+            const fX = 1.38, rX = -1.36, wR = 0.34, aR = 0.41;
+            g.add(new THREE.Mesh(extrudeBody(makeShell(fX, rX, wR, aR, 2.2, -2.22, 0.64, 0.89, 0.92, 0.66, 0.19), 1.58, 0.13), paint));
+            const u = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.18, 1.44), matte); u.position.set(0.02, 0.21, 0); g.add(u);
+            [fX, rX].forEach((wx) => { const wl = new THREE.Mesh(new THREE.CylinderGeometry(aR + 0.015, aR + 0.015, 1.68, 28), matte); wl.rotation.x = Math.PI / 2; wl.position.set(wx, wR, 0); g.add(wl); });
+            const cab = new THREE.Shape(); cab.moveTo(0.66, 0.85); cab.quadraticCurveTo(0.24, 1.26, -0.28, 1.32); cab.quadraticCurveTo(-0.84, 1.3, -1.32, 1.18); cab.quadraticCurveTo(-1.66, 1.04, -1.9, 0.88); cab.closePath();
+            g.add(new THREE.Mesh(extrudeBody(cab, 1.26, 0.08), glass));
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 1.18), paint); roof.position.set(-0.52, 1.33, 0); g.add(roof);
+            const gv = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.27, 1.02), matte); gv.position.set(2.34, 0.42, 0); g.add(gv);
+            for (let i = -6; i <= 6; i++) { const sl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.24, 0.016), chrome); sl.position.set(2.39, 0.42, i * 0.072); g.add(sl); }
+            const star = new THREE.Group(); star.position.set(2.415, 0.43, 0); star.rotation.y = Math.PI / 2;
+            const dsk = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.022, 32), matte); dsk.rotation.x = Math.PI / 2; star.add(dsk);
+            star.add(new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.012, 10, 36), chrome));
+            [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].forEach((a) => { const ry = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.088, 0.02), chrome); ry.position.set(Math.sin(a) * 0.04, Math.cos(a) * 0.04, 0.006); ry.rotation.z = -a; star.add(ry); });
+            g.add(star);
+            const lip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.028, 1.72), chrome); lip.position.set(2.22, 0.19, 0); g.add(lip);
+            [-1, 1].forEach((sd) => {
+              const intk = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.34), matte); intk.position.set(2.24, 0.31, sd * 0.68); intk.rotation.y = sd * -0.25; g.add(intk);
+              const lmp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.36), matte); lmp.position.set(2.12, 0.61, sd * 0.64); lmp.rotation.y = sd * -0.3; lmp.rotation.z = -0.14; g.add(lmp);
+              const drl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.022, 0.3), ledW); drl.position.set(2.15, 0.635, sd * 0.65); drl.rotation.y = sd * -0.3; drl.rotation.z = -0.14; g.add(drl);
+              const tr = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.02, 0.02), chrome); tr.position.set(-0.56, 0.91, sd * 0.78); g.add(tr);
+              const mr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.085, 0.19), paint); mr.position.set(0.42, 0.94, sd * 0.92); g.add(mr);
+              const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.056, 0.46), ledR); tl.position.set(-2.27, 0.72, sd * 0.56); g.add(tl);
+              const ex = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.055, 0.22), chrome); ex.position.set(-2.23, 0.24, sd * 0.54); g.add(ex);
+            });
+            [[fX, 0.84, true, 1], [fX, -0.84, true, -1], [rX, 0.84, false, 1], [rX, -0.84, false, -1]].forEach(([x, z, f, s]) => addWheel(g, x, wR, z, wR, 0.23, 12, blkSpoke, chrome, 0x9ca3af, f, s));
+            addShadow(g, 5.4, 2.65);
+            return g;
+          }
+
+          function buildFord() {
+            const g = new THREE.Group();
+            const paint = new THREE.MeshPhysicalMaterial({ color: 0xf3f6fa, metalness: 0.18, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.25 });
+            const gun = new THREE.MeshStandardMaterial({ color: 0x3f4754, metalness: 0.82, roughness: 0.28 });
+            const fX = 1.32, rX = -1.32, wR = 0.34, aR = 0.41;
+            g.add(new THREE.Mesh(extrudeBody(makeShell(fX, rX, wR, aR, 2.08, -2.1, 0.65, 0.9, 0.96, 0.62, 0.19), 1.56, 0.12), paint));
+            const u = new THREE.Mesh(new THREE.BoxGeometry(4.06, 0.18, 1.42), matte); u.position.set(-0.02, 0.21, 0); g.add(u);
+            [fX, rX].forEach((wx) => { const wl = new THREE.Mesh(new THREE.CylinderGeometry(aR + 0.015, aR + 0.015, 1.66, 28), matte); wl.rotation.x = Math.PI / 2; wl.position.set(wx, wR, 0); g.add(wl); });
+            const cab = new THREE.Shape(); cab.moveTo(0.74, 0.87); cab.quadraticCurveTo(0.32, 1.32, -0.14, 1.39); cab.lineTo(-1.54, 1.39); cab.quadraticCurveTo(-1.82, 1.32, -2.02, 0.94); cab.closePath();
+            g.add(new THREE.Mesh(extrudeBody(cab, 1.28, 0.075), glassLight));
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.06, 1.22), paint); roof.position.set(-0.84, 1.41, 0); g.add(roof);
+            const sp = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.048, 1.24), paint); sp.position.set(-1.68, 1.42, 0); sp.rotation.z = -0.12; g.add(sp);
+            const gr = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.25, 0.94), matte); gr.position.set(2.2, 0.44, 0); g.add(gr);
+            const oval = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.025, 24), fordBlue); oval.rotation.z = Math.PI / 2; oval.scale.set(0.62, 1, 1.5); oval.position.set(2.26, 0.46, 0); g.add(oval);
+            const oRing = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.009, 8, 24), chrome); oRing.rotation.y = Math.PI / 2; oRing.scale.set(1.5, 0.62, 1); oRing.position.set(2.265, 0.46, 0); g.add(oRing);
+            const lip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.055, 1.58), matte); lip.position.set(2.14, 0.22, 0); g.add(lip);
+            [-1, 1].forEach((sd) => {
+              const ct = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.19, 0.3), matte); ct.position.set(2.12, 0.31, sd * 0.62); ct.rotation.y = sd * -0.22; g.add(ct);
+              const lmp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.34), matte); lmp.position.set(2.0, 0.62, sd * 0.6); lmp.rotation.y = sd * -0.32; lmp.rotation.z = -0.14; g.add(lmp);
+              const drl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.022, 0.28), ledW); drl.position.set(2.03, 0.64, sd * 0.61); drl.rotation.y = sd * -0.32; drl.rotation.z = -0.14; g.add(drl);
+              const bp = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.03), matte); bp.position.set(-0.22, 1.15, sd * 0.72); g.add(bp);
+              const mr = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.085, 0.18), paint); mr.position.set(0.46, 0.96, sd * 0.9); g.add(mr);
+              const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.4), ledR); tl.position.set(-2.14, 0.82, sd * 0.56); g.add(tl);
+            });
+            [[fX, 0.82, true, 1], [fX, -0.82, true, -1], [rX, 0.82, false, 1], [rX, -0.82, false, -1]].forEach(([x, z, f, s]) => addWheel(g, x, wR, z, wR, 0.22, 10, gun, gun, 0x475569, f, s));
+            addShadow(g, 5.1, 2.6);
+            return g;
+          }
+
+          const carMap = { bmw: buildBmw(), mercedes: buildMercedes(), ford: buildFord() };
+          stage.add(carMap.bmw); stage.add(carMap.mercedes); stage.add(carMap.ford);
+
+          const ALL_POSES = { bmw: { x: 0, z: 0.95, yaw: -1.16, scale: 1 }, mercedes: { x: -3.2, z: -0.9, yaw: -1.28, scale: 0.96 }, ford: { x: 3.2, z: -0.9, yaw: -1.86, scale: 0.96 } };
+          const cur = { bmw: Object.assign({}, ALL_POSES.bmw), mercedes: Object.assign({}, ALL_POSES.mercedes), ford: Object.assign({}, ALL_POSES.ford) };
+          let focus = initialFocus || "all", tYaw = 0, cYaw = 0, tDist = 11.6, cDist = 11.6, tPitch = 0.24, cPitch = 0.24;
+          let dragging = false, lx = 0, ly = 0, holdUntil = performance.now() + 1800;
+
+          const setGoals = (f) => {
+            focus = f; tYaw = 0;
+            tDist = f === "all" ? (container.clientWidth < 640 ? 15.2 : 11.6) : (container.clientWidth < 640 ? 9.2 : 6.9);
+            tPitch = f === "all" ? 0.24 : 0.2;
+            holdUntil = performance.now() + 3000;
+          };
+          setGoals(focus);
+
+          const onDown = (e) => { dragging = true; lx = e.clientX; ly = e.clientY; holdUntil = performance.now() + 3400; try { container.setPointerCapture?.(e.pointerId); } catch (err) {} };
+          const onMove = (e) => { if (!dragging) return; tYaw += (e.clientX - lx) * 0.008; tPitch = Math.max(0.09, Math.min(0.45, tPitch + (e.clientY - ly) * 0.003)); lx = e.clientX; ly = e.clientY; holdUntil = performance.now() + 3600; };
+          const onUp = () => { dragging = false; };
+          const onFocus = (e) => { if (e.detail) setGoals(e.detail); };
+          const resize = () => {
+            if (disposed || !container.isConnected) return;
+            const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+            renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+            tDist = focus === "all" ? (w < 640 ? 15.2 : 11.6) : (w < 640 ? 9.2 : 6.9);
+          };
+          container.addEventListener("pointerdown", onDown);
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+          window.addEventListener("avuk:heroFocus", onFocus);
+          window.addEventListener("resize", resize);
+          resize();
+
+          const clock = new THREE.Clock();
+          const tick = () => {
+            if (disposed) return;
+            rafId = requestAnimationFrame(tick);
+            const dt = Math.min(0.05, clock.getDelta());
+            if (!reduced && !dragging && performance.now() > holdUntil) tYaw += dt * (focus === "all" ? 0.14 : 0.24);
+            cYaw += (tYaw - cYaw) * 0.075; cDist += (tDist - cDist) * 0.075; cPitch += (tPitch - cPitch) * 0.075;
+            ["bmw", "mercedes", "ford"].forEach((k) => {
+              const goal = focus === "all" ? ALL_POSES[k] : (k === focus ? { x: 0, z: 0, yaw: -0.68, scale: 1 } : { x: k === "mercedes" ? -8.5 : 8.5, z: -6, yaw: -1.1, scale: 0.001 });
+              const p = cur[k];
+              p.x += (goal.x - p.x) * 0.09; p.z += (goal.z - p.z) * 0.09; p.yaw += (goal.yaw - p.yaw) * 0.09; p.scale += (goal.scale - p.scale) * 0.1;
+              const m = carMap[k]; m.visible = p.scale > 0.02; m.position.set(p.x, 0.01, p.z); m.rotation.y = p.yaw; m.scale.setScalar(Math.max(0.001, p.scale));
+            });
+            camera.position.set(0, 1.55 + cPitch * 3.4, cDist);
+            camera.lookAt(0, container.clientWidth < 640 ? 1.7 : 1.48, 0);
+            stage.rotation.y = cYaw;
+            renderer.render(scene, camera);
+          };
+          tick();
+
+          return () => {
+            disposed = true; cancelAnimationFrame(rafId);
+            window.removeEventListener("resize", resize); window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp); window.removeEventListener("avuk:heroFocus", onFocus);
+            container.removeEventListener("pointerdown", onDown);
+            stage.traverse((o) => { o.geometry?.dispose(); if (o.material) { Array.isArray(o.material) ? o.material.forEach((m) => m.dispose()) : o.material.dispose(); } });
+            shadowTex.dispose(); envRT.texture.dispose(); renderer.dispose();
+          };
+        }
+
+        function bootFallback() {
+          if (!container.isConnected || disposed) return () => {};
+          const cv = document.createElement("canvas"); container.innerHTML = ""; container.appendChild(cv);
+          const ctx = cv.getContext("2d");
+          const draw = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+            cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            [[-1, "#dc2626"], [0, "#2563eb"], [1, "#f8fafc"]].forEach(([pos, col]) => {
+              const cx = w / 2 + pos * (w < 640 ? 96 : 230), cy = h * 0.68;
+              ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+              if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(cx - 72, cy - 34, 144, 34, 10); ctx.stroke(); ctx.beginPath(); ctx.roundRect(cx - 42, cy - 58, 84, 26, 10); ctx.stroke(); }
+              else { ctx.strokeRect(cx - 72, cy - 34, 144, 34); ctx.strokeRect(cx - 42, cy - 58, 84, 26); }
+            });
+          };
+          draw(); window.addEventListener("resize", draw);
+          return () => { disposed = true; window.removeEventListener("resize", draw); };
+        }
+
+        let clean = null;
+        if (window.THREE) { clean = bootThree() || bootFallback(); }
+        else {
+          let tries = 0;
+          const t = setInterval(() => {
+            if (disposed) return clearInterval(t);
+            if (window.THREE) { clearInterval(t); clean = bootThree() || bootFallback(); }
+            else if (++tries > 24) { clearInterval(t); clean = bootFallback(); }
+          }, 120);
+          clean = () => { disposed = true; clearInterval(t); cancelAnimationFrame(rafId); };
+        }
+        return () => { disposed = true; clean?.(); };
+      }
+
+      function computeFinance(priceRaw, rateRaw, yearsRaw, downRaw) {
+        const price = Math.max(0, Number(String(priceRaw).replace(/[£,\s]/g, "")) || 0);
+        const down = Math.max(0, Math.min(price, Number(String(downRaw).replace(/[£,\s]/g, "")) || 0));
+        const annual = Math.max(0, Number(String(rateRaw).replace(/,/g, ".").replace(/[^\d.]/g, "")) || 0);
+        const years = Math.max(1, Math.min(10, Number(String(yearsRaw).replace(/,/g, ".")) || 1));
+        const principal = Math.max(0, price - down), months = Math.round(years * 12), r = annual / 100 / 12;
+        const monthly = principal <= 0 ? 0 : (r === 0 ? principal / months : principal * ((r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1)));
+        const totalPayment = monthly * months;
+        return { monthly: Math.round(monthly), totalInterest: Math.round(Math.max(0, totalPayment - principal)), totalPayment: Math.round(totalPayment) };
+      }
+
+      const readLS = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } };
+      const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+      const seedLocal = () => {
+        if (!localStorage.getItem(KEYS.settings)) writeLS(KEYS.settings, DEFAULT_SETTINGS);
+        if (!localStorage.getItem(KEYS.brands)) writeLS(KEYS.brands, DEFAULT_BRANDS);
+        if (!localStorage.getItem(KEYS.cars)) writeLS(KEYS.cars, DEFAULT_CARS);
+        if (!localStorage.getItem(KEYS.enquiries)) writeLS(KEYS.enquiries, []);
+      };
+      const loadScript = (src) => new Promise((res, rej) => {
+        if (window.supabase?.createClient) return res();
+        const s = document.createElement("script"); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+
+      async function initSupabase() {
+        const saved = readLS(KEYS.supabase, null);
+        const cfg = saved?.url && saved?.anonKey ? saved : (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey ? DEFAULT_SUPABASE_CONFIG : null);
+        if (!cfg) { state.sb = null; return; }
+        try { await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); state.sb = window.supabase.createClient(cfg.url, cfg.anonKey); }
+        catch (e) { state.sb = null; }
+      }
+
+      async function loadAll() {
+        seedLocal();
+        if (state.sb) {
+          try {
+            const [sRes, bRes, cRes] = await Promise.all([
+              state.sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
+              state.sb.from("brands").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true }),
+              state.sb.from("cars").select("id,brand_id,model,year,mileage,fuel_type,gearbox,price,status,colour,engine_size,body_type,description,featured,deal_label,deal_note,created_at,images:car_images(id,url,sort_order,is_cover)").order("created_at", { ascending: false })
+            ]);
+            if (sRes.data) state.settings = Object.assign({}, DEFAULT_SETTINGS, sRes.data);
+            if (Array.isArray(bRes.data)) state.brands = bRes.data;
+            if (Array.isArray(cRes.data)) state.cars = cRes.data;
+            return applyChrome();
+          } catch (e) {}
+        }
+        state.settings = Object.assign({}, DEFAULT_SETTINGS, readLS(KEYS.settings, DEFAULT_SETTINGS));
+        state.brands = readLS(KEYS.brands, DEFAULT_BRANDS).slice().sort((a, b) => ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.name).localeCompare(String(b.name)));
+        state.cars = readLS(KEYS.cars, DEFAULT_CARS).slice().sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+        await hydrateLocalImages(state.cars);
+        applyChrome();
+      }
+
+      function applyChrome() {
+        const s = state.settings;
+        document.title = `${s.business_name} | Used Cars in the UK`;
+        document.getElementById("header-brand-name").textContent = s.business_name;
+        const wa = waUrl(s.whatsapp, `Hello ${s.business_name}, I would like to enquire about your current stock.`);
+        document.getElementById("header-wa-btn").href = wa;
+        document.getElementById("mobile-wa-btn").href = wa;
+        const mc = document.getElementById("mobile-call-btn"); mc.href = telHref(s.phone); mc.textContent = `Call ${s.phone}`;
+        document.querySelectorAll(".wa-icon-slot").forEach((el) => { el.innerHTML = ICONS.wa; });
+        const tt = safeUrl(s.tiktok_url), ig = safeUrl(s.instagram_url);
+        document.getElementById("site-footer").innerHTML = `
+          <div class="container footer-inner">
+            <div class="footer-grid">
+              <div>
+                <a href="#home" class="brand-logo"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect x="1" y="1" width="26" height="26" rx="4" stroke="#FFF" stroke-width="1.85"/><path d="M7 20L12.1 8H15.9L21 20H18.2L14 9.9L9.8 20H7Z" fill="#FFF"/><path d="M11 16.2H17" stroke="#FFF" stroke-width="1.6"/></svg><span class="brand-wordmark">${esc(s.business_name)}</span></a>
+                <p class="footer-note">${esc(s.address)}</p><p class="footer-hours">${esc(s.opening_hours)}</p>
+              </div>
+              <div>
+                <p class="footer-col-title">Navigation</p>
+                <ul class="footer-links">
+                  <li><a href="#home">Home</a></li><li><a href="#cars">All cars</a></li><li><a href="#brands">Browse by brand</a></li>
+                  <li><a href="#finance">Finance calculator</a></li><li><a href="admin.html">Dealer login</a></li><li><a href="#terms">Terms of Use</a></li><li><a href="#privacy">Privacy Policy</a></li>
+                </ul>
+              </div>
+              <div>
+                <p class="footer-col-title">Contact and social</p>
+                <ul class="footer-links">
+                  <li><a href="${esc(waUrl(s.whatsapp, "Hello " + s.business_name + ", I have an enquiry."))}" target="_blank" rel="noopener noreferrer">${ICONS.wa}<span class="tabular">WhatsApp: ${esc(s.whatsapp)}</span></a></li>
+                  <li><a href="${esc(telHref(s.phone))}">${ICONS.phone}<span class="tabular">Phone: ${esc(s.phone)}</span></a></li>
+                  <li><a href="mailto:${esc(s.email)}">${ICONS.mail}<span>${esc(s.email)}</span></a></li>
+                  ${tt !== "#" ? `<li><a href="${esc(tt)}" target="_blank" rel="noopener noreferrer">${ICONS.tt}<span>TikTok</span></a></li>` : ""}
+                  ${ig !== "#" ? `<li><a href="${esc(ig)}" target="_blank" rel="noopener noreferrer">${ICONS.ig}<span>Instagram</span></a></li>` : ""}
+                </ul>
+              </div>
+            </div>
+            <div class="footer-bottom"><p>&copy; ${new Date().getFullYear()} ${esc(s.business_name)}. All rights reserved.</p><p>All prices displayed in GBP (&pound;).</p></div>
+          </div>`;
+      }
+
+      const cardHtml = (car) => {
+        const bObj = getBrand(car.brand_id), bName = bObj?.name || "Vehicle", sold = car.status === "sold";
+        return `
+          <a href="#car/${encodeURIComponent(car.id)}" class="car-card${sold ? " is-sold" : ""}">
+            <div class="car-card-media"><img src="${esc(carImages(car)[0])}" alt="${esc(`${car.year} ${bName} ${car.model}`)}" loading="lazy"/></div>
+            <div class="car-card-body">
+              <div class="car-card-top">
+                <div style="min-width:0"><div class="car-card-brand-row">${brandMarkHtml(bObj || bName, "brand-mark-card")}<span>${esc(bName)}</span></div><h3 class="car-card-model">${esc(car.model)}</h3></div>
+                <p class="car-card-price tabular">${esc(fmtGBP(car.price))}</p>
+              </div>
+              <p class="car-card-specs tabular">${esc(`${car.year} · ${fmtMiles(car.mileage)} · ${car.fuel_type} · ${car.gearbox}`)}</p>
+              <div class="car-card-foot"><span class="car-status${sold ? " is-sold" : ""}">${sold ? "Sold" : "Available"}</span><span class="car-card-action"><span>View vehicle</span>${ICONS.arrUR}</span></div>
+            </div>
+          </a>`;
+      };
+
+      function parseRoute() {
+        const [path, qs] = (window.location.hash || "#home").replace(/^#/, "").split("?");
+        const params = new URLSearchParams(qs || "");
+        if (path === "brands") return { view: "home", scrollTarget: "brands-section", params };
+        if (path === "finance") { const pv = Number(params.get("price")); if (Number.isFinite(pv) && pv > 0) state.financePrice = pv; return { view: "home", scrollTarget: "finance-section", params }; }
+        if (path === "cars") return { view: "cars", params };
+        if (path?.startsWith("car/")) return { view: "detail", id: decodeURIComponent(path.slice(4)), params };
+        if (path === "terms") return { view: "terms", params };
+        if (path === "privacy") return { view: "privacy", params };
+        return { view: "home", scrollTarget: null, params };
+      }
+
+      function syncHeader(view) {
+        const open = document.getElementById("mobile-drawer").classList.contains("is-open");
+        document.getElementById("site-header").classList.toggle("is-hero-top", view === "home" && window.scrollY <= 24 && !open);
+        document.querySelectorAll("[data-nav]").forEach((el) => {
+          const t = el.dataset.nav;
+          el.classList.toggle("is-active", (t === "home" && view === "home") || (t === "cars" && (view === "cars" || view === "detail")));
+        });
+      }
+
+      function renderHome(scrollTarget) {
+        const s = state.settings, st = state.stats;
+        const featured = state.cars.slice().sort((a, b) => (Boolean(a.featured) !== Boolean(b.featured) ? (a.featured ? -1 : 1) : 0) || (a.status !== b.status ? (a.status === "available" ? -1 : 1) : 0) || String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0, 6);
+        const tiles = state.brands.map((b) => {
+          const n = state.cars.filter((c) => c.brand_id === b.id && c.status === "available").length;
+          return `<a href="#cars?brand=${encodeURIComponent(b.slug)}" class="brand-tile"><div class="brand-tile-top">${brandMarkHtml(b, "brand-mark-tile")}<span class="brand-tile-arrow">${ICONS.arrUR}</span></div><div><p class="brand-tile-name">${esc(b.name)}</p><span class="brand-tile-count tabular">${n} ${n === 1 ? "car" : "cars"} available</span></div></a>`;
+        }).join("");
+        const calcInit = computeFinance(state.financePrice, 6.5, 5, 5000);
+
+        document.getElementById("app").innerHTML = `
+          <section class="hero">
+            <div id="hero-3d-stage" class="hero-canvas-wrap" aria-label="Interactive 3D showroom featuring blue BMW M4, red Mercedes Coupe, and white Ford Focus"></div>
+            <div class="hero-top-vignette" aria-hidden="true"></div>
+            <div class="hero-bottom-vignette" aria-hidden="true"></div>
+            <div class="hero-inner">
+              <h1 class="hero-title">${esc(s.hero_headline)}</h1>
+              ${s.hero_subheadline ? `<p class="hero-sub">${esc(s.hero_subheadline)}</p>` : ""}
+              <div class="hero-cta"><a href="#cars" class="btn btn-inverted"><span>View Cars</span>${ICONS.arrR}</a></div>
+            </div>
+            <div class="hero-stage-controls">
+              <div class="hero-model-tabs" role="tablist" aria-label="Select 3D showroom car">
+                <button type="button" role="tab" aria-selected="${state.heroFocus === "all"}" class="hero-model-tab${state.heroFocus === "all" ? " is-active" : ""}" data-hero-focus="all"><span>All 3 Cars</span></button>
+                <button type="button" role="tab" aria-selected="${state.heroFocus === "bmw"}" class="hero-model-tab${state.heroFocus === "bmw" ? " is-active" : ""}" data-hero-focus="bmw"><span class="color-swatch swatch-blue"></span><span>BMW M4</span></button>
+                <button type="button" role="tab" aria-selected="${state.heroFocus === "mercedes"}" class="hero-model-tab${state.heroFocus === "mercedes" ? " is-active" : ""}" data-hero-focus="mercedes"><span class="color-swatch swatch-red"></span><span>Mercedes Coupe</span></button>
+                <button type="button" role="tab" aria-selected="${state.heroFocus === "ford"}" class="hero-model-tab${state.heroFocus === "ford" ? " is-active" : ""}" data-hero-focus="ford"><span class="color-swatch swatch-white"></span><span>Ford Focus</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section id="brands-section" class="section section-bordered">
+            <div class="container">
+              <div class="section-head"><h2 class="section-title">Browse by brand</h2><a href="#cars" class="text-link"><span>View all inventory</span>${ICONS.arrUR}</a></div>
+              ${tiles ? `<div class="brands-grid">${tiles}</div>` : `<p class="section-desc">Brands are being updated shortly.</p>`}
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="container">
+              <div class="section-head">
+                <div><h2 class="section-title">Current stock</h2><p class="section-desc">Clear GBP pricing, verified mileage, and direct phone, text, or WhatsApp enquiries.</p></div>
+                <a href="#cars" class="btn btn-outline btn-sm"><span>See all cars</span>${ICONS.arrR}</a>
+              </div>
+              ${featured.length ? `<div class="cars-grid">${featured.map(cardHtml).join("")}</div>` : `<div class="empty-block"><p class="section-desc">New vehicles arriving soon.</p></div>`}
+            </div>
+          </section>
+
+          <section id="stats-section" class="section section-tint">
+            <div class="container stats-section-grid">
+              <div>
+                <h2 class="section-title">Find Your Perfect Ride with Confidence</h2>
+                <p class="section-desc">We prioritise delivering top-quality vehicles and straightforward service so every car purchase feels clear and enjoyable.</p>
+                <ul class="trust-list">
+                  <li class="trust-item"><span class="trust-check">${ICONS.tick}</span><span>Handpicked, High-Quality Inventory</span></li>
+                  <li class="trust-item"><span class="trust-check">${ICONS.tick}</span><span>Transparent, Hassle-Free Buying Experience</span></li>
+                  <li class="trust-item"><span class="trust-check">${ICONS.tick}</span><span>Dedicated After-Sales Support</span></li>
+                </ul>
+                <div style="margin-top:28px"><a href="#cars" class="btn btn-primary">Explore Our Inventory</a></div>
+              </div>
+              <div class="stats-cards-grid">
+                <div class="stat-card"><p class="stat-card-value tabular">${numFmt.format(st.customers)}</p><p class="stat-card-label">Happy customers</p></div>
+                <div class="stat-card"><p class="stat-card-value tabular">${st.inStock}</p><p class="stat-card-label">Vehicles in stock</p></div>
+                <div class="stat-card"><p class="stat-card-value tabular">${st.satisfaction}%</p><p class="stat-card-label">Satisfaction rating</p></div>
+                <div class="stat-card"><p class="stat-card-value tabular">${st.years}+</p><p class="stat-card-label">Years of service</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="finance-section" class="section">
+            <div class="container">
+              <div class="finance-head">
+                <h2 class="section-title">Car Finance Calculator</h2>
+                <p class="section-desc" style="margin-inline:auto">Estimate your monthly payments before speaking with our team</p>
+              </div>
+              <div class="finance-card">
+                <form id="finance-form" class="finance-form" novalidate>
+                  <div class="field-group"><label for="fin-price" class="finance-label">Vehicle price (£)</label><input id="fin-price" class="input finance-input tabular" type="text" inputmode="decimal" value="${esc(state.financePrice)}" /></div>
+                  <div class="two-col">
+                    <div class="field-group"><label for="fin-rate" class="finance-label">Interest rate (%)</label><input id="fin-rate" class="input finance-input tabular" type="text" inputmode="decimal" value="6.5" /></div>
+                    <div class="field-group"><label for="fin-term" class="finance-label">Loan term (years)</label><input id="fin-term" class="input finance-input tabular" type="number" min="1" max="10" step="1" value="5" /></div>
+                  </div>
+                  <div class="field-group"><label for="fin-down" class="finance-label">Down payment (£)</label><input id="fin-down" class="input finance-input tabular" type="text" inputmode="decimal" value="5000" /></div>
+                  <button type="submit" class="btn btn-primary btn-block">Calculate</button>
+                </form>
+                <div class="finance-result" aria-live="polite">
+                  <p class="finance-result-label">Estimated monthly payment</p>
+                  <p id="fin-out-monthly" class="finance-result-amount tabular">${fmtGBP(calcInit.monthly)}</p>
+                  <div class="finance-divider"></div>
+                  <div class="finance-breakdown">
+                    <div><p class="finance-sub-label">Total interest</p><p id="fin-out-interest" class="finance-sub-value tabular">${fmtGBP(calcInit.totalInterest)}</p></div>
+                    <div><p class="finance-sub-label">Total payment</p><p id="fin-out-total" class="finance-sub-value tabular">${fmtGBP(calcInit.totalPayment)}</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="finance-foot-link"><a href="${esc(waUrl(s.whatsapp, `Hello ${s.business_name}, I would like to discuss financing options for a vehicle.`))}" target="_blank" rel="noopener noreferrer" class="text-link"><span>Learn more about financing</span>${ICONS.arrR}</a></div>
+            </div>
+          </section>
+
+          <section class="section section-tint">
+            <div class="container contact-band">
+              <div><h2 class="section-title">Speak directly with our team</h2><p class="section-desc">Book a viewing, ask for a walk-around video, or request a part exchange quote.</p></div>
+              <div class="contact-band-actions">
+                <a href="${esc(waUrl(s.whatsapp, `Hello ${s.business_name}, I would like to ask about your stock.`))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${ICONS.wa}<span>WhatsApp enquiry</span></a>
+                <a href="${esc(telHref(s.phone))}" class="btn btn-outline tabular">${ICONS.phone}<span>Call ${esc(s.phone)}</span></a>
+              </div>
+            </div>
+          </section>`;
+
+        state.disposeHero3D = initTrioShowroom(document.getElementById("hero-3d-stage"), state.heroFocus);
+        document.querySelectorAll("[data-hero-focus]").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const k = tab.dataset.heroFocus; state.heroFocus = k;
+            document.querySelectorAll("[data-hero-focus]").forEach((t) => { const a = t.dataset.heroFocus === k; t.classList.toggle("is-active", a); t.setAttribute("aria-selected", String(a)); });
+            window.dispatchEvent(new CustomEvent("avuk:heroFocus", { detail: k }));
+          });
+        });
+
+        const updFin = () => {
+          const out = computeFinance(document.getElementById("fin-price").value, document.getElementById("fin-rate").value, document.getElementById("fin-term").value, document.getElementById("fin-down").value);
+          document.getElementById("fin-out-monthly").textContent = fmtGBP(out.monthly);
+          document.getElementById("fin-out-interest").textContent = fmtGBP(out.totalInterest);
+          document.getElementById("fin-out-total").textContent = fmtGBP(out.totalPayment);
+        };
+        document.getElementById("finance-form").addEventListener("submit", (e) => { e.preventDefault(); updFin(); });
+        ["fin-price", "fin-rate", "fin-term", "fin-down"].forEach((id) => document.getElementById(id).addEventListener("input", updFin));
+
+        if (scrollTarget) {
+          requestAnimationFrame(() => {
+            const el = document.getElementById(scrollTarget);
+            if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72), behavior: "smooth" });
+          });
+        } else { window.scrollTo({ top: 0, behavior: "auto" }); }
+      }
+
+      function filterCars(p) {
+        const q = (p.get("q") || "").trim().toLowerCase(), bSlug = (p.get("brand") || "").trim().toLowerCase();
+        const fuel = p.get("fuel") || "", minY = Number(p.get("minYear") || ""), maxP = Number(p.get("maxPrice") || "");
+        const st = p.get("status") || "", sort = p.get("sort") || "newest";
+        return state.cars.filter((car) => {
+          const b = getBrand(car.brand_id);
+          if (bSlug && (!b || b.slug !== bSlug)) return false;
+          if (fuel && car.fuel_type !== fuel) return false;
+          if (p.get("minYear") && Number.isFinite(minY) && car.year < minY) return false;
+          if (p.get("maxPrice") && Number.isFinite(maxP) && car.price > maxP) return false;
+          if ((st === "available" || st === "sold") && car.status !== st) return false;
+          if (q && !`${b?.name || ""} ${car.model} ${car.year} ${car.fuel_type} ${car.gearbox} ${car.colour}`.toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => sort === "price_asc" ? a.price - b.price : sort === "price_desc" ? b.price - a.price : sort === "mileage_asc" ? a.mileage - b.mileage : String(b.created_at || "").localeCompare(String(a.created_at || "")));
+      }
+
+      const carsHash = (p) => {
+        const c = new URLSearchParams();
+        ["q", "brand", "maxPrice", "minYear", "fuel", "status", "sort"].forEach((k) => { const v = (p.get(k) || "").trim(); if (v && !(k === "sort" && v === "newest")) c.set(k, v); });
+        return c.toString() ? "#cars?" + c.toString() : "#cars";
+      };
+
+      function renderCars(params) {
+        const cur = new URLSearchParams(params.toString()), bSlug = (cur.get("brand") || "").trim().toLowerCase();
+        const activeBrand = state.brands.find((b) => b.slug === bSlug);
+        const avail = state.cars.filter((c) => c.status === "available").length;
+        const years = [...new Set(state.cars.map((c) => c.year))].sort((a, b) => b - a);
+        document.getElementById("app").innerHTML = `
+          <div class="container page-pad">
+            <div style="display:flex;align-items:center;gap:14px">${activeBrand ? brandMarkHtml(activeBrand, "brand-mark-detail") : ""}<h1 class="section-title">${esc(activeBrand ? activeBrand.name + " cars" : "All cars")}</h1></div>
+            <p class="section-desc tabular">${avail} available across ${state.cars.length} listed vehicles. All prices in GBP (&pound;).</p>
+            ${state.brands.length ? `<nav class="brand-tabs"><a href="#cars" class="brand-tab${!bSlug ? " is-active" : ""}">All brands</a>${state.brands.map((b) => `<a href="#cars?brand=${encodeURIComponent(b.slug)}" class="brand-tab${bSlug === b.slug ? " is-active" : ""}">${brandMarkHtml(b, "brand-mark-tab")}<span>${esc(b.name)}</span></a>`).join("")}</nav>` : ""}
+            <div class="filters-bar">
+              <div class="search-row">
+                <form id="cars-search-form" class="search-box"><label for="cars-q" class="sr-only">Search cars</label><span class="search-icon">${ICONS.search}</span><input id="cars-q" type="search" class="search-input" placeholder="Search by make, model, or year" value="${esc(cur.get("q") || "")}" /><button type="submit" class="search-submit">Search</button></form>
+                <button id="filters-toggle" type="button" class="filters-toggle" aria-expanded="${state.mobileFiltersOpen}">${ICONS.filter}<span>${state.mobileFiltersOpen ? "Hide filters" : "Filters"}</span></button>
+              </div>
+              <div id="filters-grid" class="filters-grid${state.mobileFiltersOpen ? " is-open" : ""}">
+                <select id="f-brand" class="select" aria-label="Brand"><option value="">All brands</option>${state.brands.map((b) => `<option value="${esc(b.slug)}"${bSlug === b.slug ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+                <select id="f-price" class="select" aria-label="Maximum price">${MAX_PRICES.map(([lbl, v]) => `<option value="${v}"${(cur.get("maxPrice") || "") === v ? " selected" : ""}>${lbl}</option>`).join("")}</select>
+                <select id="f-year" class="select" aria-label="Minimum year"><option value="">Any year</option>${years.map((y) => `<option value="${y}"${(cur.get("minYear") || "") === String(y) ? " selected" : ""}>${y} or newer</option>`).join("")}</select>
+                <select id="f-fuel" class="select" aria-label="Fuel type"><option value="">All fuel types</option>${FUEL_TYPES.map((ft) => `<option value="${ft}"${(cur.get("fuel") || "") === ft ? " selected" : ""}>${ft}</option>`).join("")}</select>
+                <select id="f-status" class="select" aria-label="Availability"><option value="">Available and sold</option><option value="available"${cur.get("status") === "available" ? " selected" : ""}>Available only</option><option value="sold"${cur.get("status") === "sold" ? " selected" : ""}>Sold only</option></select>
+                <select id="f-sort" class="select" aria-label="Sort results"><option value="newest"${(cur.get("sort") || "newest") === "newest" ? " selected" : ""}>Newest first</option><option value="price_asc"${cur.get("sort") === "price_asc" ? " selected" : ""}>Price: low to high</option><option value="price_desc"${cur.get("sort") === "price_desc" ? " selected" : ""}>Price: high to low</option><option value="mileage_asc"${cur.get("sort") === "mileage_asc" ? " selected" : ""}>Lowest mileage</option></select>
+              </div>
+              <div class="filters-meta"><p id="cars-count" class="tabular"></p><button id="clear-filters" type="button" class="text-link hidden">Clear filters</button></div>
+            </div>
+            <div id="cars-results"></div>
+          </div>`;
+
+        const paint = () => {
+          const list = filterCars(cur);
+          document.getElementById("cars-count").textContent = `${list.length} ${list.length === 1 ? "vehicle" : "vehicles"} found`;
+          document.getElementById("clear-filters").classList.toggle("hidden", !["q", "brand", "maxPrice", "minYear", "fuel", "status"].some((k) => cur.get(k)));
+          document.getElementById("cars-results").innerHTML = list.length ? `<div class="cars-grid">${list.map(cardHtml).join("")}</div>` : `<div class="empty-block"><h2 class="section-title">No vehicles match those filters</h2><p class="section-desc">Try widening your price, year, or fuel selection.</p><div style="margin-top:20px"><a href="#cars" class="btn btn-primary">Reset filters</a></div></div>`;
+          window.history.replaceState(null, "", carsHash(cur));
+        };
+        paint();
+        document.getElementById("cars-search-form").addEventListener("submit", (e) => { e.preventDefault(); const v = document.getElementById("cars-q").value.trim(); v ? cur.set("q", v) : cur.delete("q"); paint(); });
+        document.getElementById("cars-q").addEventListener("input", (e) => { if (!e.target.value && cur.get("q")) { cur.delete("q"); paint(); } });
+        document.getElementById("filters-toggle").addEventListener("click", (e) => {
+          state.mobileFiltersOpen = !state.mobileFiltersOpen;
+          document.getElementById("filters-grid").classList.toggle("is-open", state.mobileFiltersOpen);
+          e.currentTarget.setAttribute("aria-expanded", String(state.mobileFiltersOpen));
+          e.currentTarget.innerHTML = `${ICONS.filter}<span>${state.mobileFiltersOpen ? "Hide filters" : "Filters"}</span>`;
+        });
+        [["f-brand", "brand"], ["f-price", "maxPrice"], ["f-year", "minYear"], ["f-fuel", "fuel"], ["f-status", "status"], ["f-sort", "sort"]].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener("change", (e) => { e.target.value ? cur.set(key, e.target.value) : cur.delete(key); if (key === "brand") window.location.hash = carsHash(cur); else paint(); });
+        });
+        document.getElementById("clear-filters").addEventListener("click", () => { window.location.hash = "#cars"; });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function paintGallery() {
+        const imgs = state.gallery; if (!imgs.length) return; const i = state.galleryIdx;
+        const m = document.getElementById("g-main"), c = document.getElementById("g-count");
+        if (m) { m.src = imgs[i]; m.alt = `${state.galleryTitle} photo ${i + 1} of ${imgs.length}`; }
+        if (c) c.textContent = `${i + 1} / ${imgs.length}`;
+        document.querySelectorAll("[data-ti]").forEach((b) => {
+          const active = Number(b.dataset.ti) === i;
+          b.classList.toggle("is-active", active);
+          if (active) b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        });
+        if (document.getElementById("lightbox").classList.contains("is-open")) {
+          document.getElementById("lightbox-img").src = imgs[i];
+          document.getElementById("lightbox-caption").textContent = `${state.galleryTitle} (${i + 1} / ${imgs.length})`;
+        }
+      }
+
+      function renderDetail(id) {
+        const car = state.cars.find((c) => c.id === id);
+        if (!car) {
+          document.getElementById("app").innerHTML = `<div class="container page-pad"><h1 class="section-title">Vehicle not found</h1><p class="section-desc">This listing may have been sold or removed.</p><div style="margin-top:24px"><a href="#cars" class="btn btn-primary">View Cars</a></div></div>`;
+          return window.scrollTo({ top: 0, behavior: "auto" });
+        }
+        const s = state.settings, bObj = getBrand(car.brand_id), bName = bObj?.name || "Vehicle", title = getTitle(car), sold = car.status === "sold";
+        const imgs = carImages(car); state.gallery = imgs; state.galleryIdx = 0; state.galleryTitle = title;
+        const msg = enquiryMsg(car), wa = waUrl(s.whatsapp, msg);
+        const specs = [["Brand", `${brandMarkHtml(bObj || bName, "brand-mark-tab")}<span>${esc(bName)}</span>`, true], ["Model", car.model, false], ["Year", String(car.year), false], ["Mileage", fmtMiles(car.mileage), false], ["Fuel type", car.fuel_type, false], ["Gearbox", car.gearbox, false], ["Status", sold ? "Sold" : "Available", false]];
+        if (car.engine_size) specs.push(["Engine", car.engine_size, false]);
+        if (car.body_type) specs.push(["Body type", car.body_type, false]);
+        if (car.colour) specs.push(["Colour", car.colour, false]);
+        const related = state.cars.filter((c) => c.id !== car.id && c.status === "available").slice(0, 3);
+
+        document.getElementById("app").innerHTML = `
+          <div class="detail-page">
+            <div class="sticky-bar"><div class="container sticky-bar-inner"><div style="min-width:0"><a href="#cars" class="back-link">${ICONS.chevL}<span>All results</span></a><p class="sticky-title">${esc(title)}</p></div><p class="sticky-price tabular"><strong>${esc(fmtGBP(car.price))}</strong> | ${esc(fmtMiles(car.mileage))}</p></div></div>
+            <div class="container detail-wrap">
+              <div class="detail-heading">${brandMarkHtml(bObj || bName, "brand-mark-detail")}<div style="min-width:0"><h1 class="detail-title">${esc(title)}</h1><p class="detail-meta tabular">${esc(`${fmtMiles(car.mileage)} · ${car.fuel_type} · ${car.gearbox} · `)}<span class="car-status${sold ? " is-sold" : ""}">${sold ? "Sold" : "Available"}</span></p></div></div>
+              <div class="detail-grid">
+                <div class="detail-left">
+                  <div>
+                    <div class="gallery-stage">
+                      <img id="g-main" class="gallery-main" src="${esc(imgs[0])}" alt="${esc(title)} photo 1"/>
+                      <button id="g-zoom" type="button" class="gallery-zoom" aria-label="Full-screen photo view">${ICONS.expand}</button>
+                      ${imgs.length > 1 ? `<button id="g-prev" type="button" class="gallery-arrow prev" aria-label="Previous">${ICONS.chevL}</button><button id="g-next" type="button" class="gallery-arrow next" aria-label="Next">${ICONS.chevR}</button>` : ""}
+                    </div>
+                    ${imgs.length > 1 ? `<div class="gallery-thumbs-row"><div class="gallery-thumbs">${imgs.map((u, idx) => `<button type="button" class="gallery-thumb${idx === 0 ? " is-active" : ""}" data-ti="${idx}" aria-label="Photo ${idx + 1}"><img src="${esc(u)}" alt="" loading="lazy"/></button>`).join("")}</div><p id="g-count" class="gallery-counter tabular">1 / ${imgs.length}</p></div>` : ""}
+                  </div>
+                  <section><h2 class="section-title">Vehicle details</h2><dl class="specs-list">${specs.map(([k, v, h]) => `<div class="spec-row"><dt>${esc(k)}</dt><dd class="tabular">${h ? v : esc(v)}</dd></div>`).join("")}</dl></section>
+                  <section><h2 class="section-title">Description</h2><p class="prose">${esc(car.description || "Full vehicle details are available on request.")}</p></section>
+                </div>
+                <aside class="detail-right">
+                  <div class="price-summary">
+                    <div class="price-summary-cell"><p class="price-summary-amount tabular">${esc(fmtGBP(car.price))}</p></div>
+                    <div class="price-summary-cell">${car.deal_label ? `<p class="price-summary-label">${esc(car.deal_label)}</p>${car.deal_note ? `<p class="price-summary-note">${esc(car.deal_note)}</p>` : ""}` : `<p class="price-summary-label">${sold ? "Sold" : "Available"}</p><p class="price-summary-note">${sold ? "Enquire for similar" : "Ready to view"}</p>`}</div>
+                  </div>
+                  <a href="#finance?price=${encodeURIComponent(car.price)}" class="btn btn-royal btn-block">Estimate monthly finance</a>
+                  <a href="${esc(telHref(s.phone))}" class="btn btn-outline btn-block tabular">${ICONS.phone}<span>Call ${esc(s.phone)}</span></a>
+                  <div class="quick-contact-row">
+                    <a href="${esc(smsHref(s.phone, msg))}" class="btn btn-outline btn-block">${ICONS.text}<span>Text</span></a>
+                    <a href="${esc(wa)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">${ICONS.wa}<span>WhatsApp</span></a>
+                  </div>
+                  <div class="enquiry-panel" id="enq-panel">
+                    <h2 class="enquiry-heading">Request information</h2>
+                    <form id="enq-form" class="enquiry-form" novalidate>
+                      <div class="field-group"><label class="field-label" for="enq-first">First name</label><input id="enq-first" class="input" type="text" required autocomplete="given-name"/></div>
+                      <div class="field-group"><label class="field-label" for="enq-last">Last name</label><input id="enq-last" class="input" type="text" required autocomplete="family-name"/></div>
+                      <div class="field-group"><label class="field-label" for="enq-email">Email address</label><input id="enq-email" class="input" type="email" required autocomplete="email"/></div>
+                      <div class="two-col">
+                        <div class="field-group"><label class="field-label" for="enq-phone">Phone</label><input id="enq-phone" class="input tabular" type="tel" autocomplete="tel" placeholder="07770 000 000"/></div>
+                        <div class="field-group"><label class="field-label" for="enq-post">Postcode</label><input id="enq-post" class="input" type="text" autocomplete="postal-code" placeholder="WC2A 3JW"/></div>
+                      </div>
+                      <div class="prefer-box"><span style="font-weight:500">I prefer:</span><label class="check-label"><input type="checkbox" name="prefer" value="Call" checked/><span>Call</span></label><label class="check-label"><input type="checkbox" name="prefer" value="Text"/><span>Text</span></label><label class="check-label"><input type="checkbox" name="prefer" value="Email"/><span>Email</span></label></div>
+                      <button id="t-appt" type="button" class="btn btn-soft btn-block" aria-expanded="false">${ICONS.cal}<span>Add appointment</span></button>
+                      <div id="appt-box" class="drawer-box hidden"><div class="two-col"><div class="field-group"><label class="field-label" for="enq-date">Preferred date</label><input id="enq-date" class="input" type="date"/></div><div class="field-group"><label class="field-label" for="enq-time">Time slot</label><select id="enq-time" class="select"><option value="">Any time</option>${TIME_SLOTS.map((t) => `<option value="${t}">${t}</option>`).join("")}</select></div></div></div>
+                      <button id="t-px" type="button" class="btn btn-soft btn-block" aria-expanded="false">${ICONS.swap}<span>Add part exchange</span></button>
+                      <div id="px-box" class="drawer-box hidden"><div class="field-group"><label class="field-label" for="enq-px-m">Your car make and model</label><input id="enq-px-m" class="input" type="text" placeholder="e.g. Ford Fiesta Zetec"/></div><div class="three-col"><div class="field-group"><label class="field-label" for="enq-px-y">Year</label><input id="enq-px-y" class="input tabular" type="text" placeholder="2017"/></div><div class="field-group"><label class="field-label" for="enq-px-mi">Mileage</label><input id="enq-px-mi" class="input tabular" type="text" placeholder="65000"/></div><div class="field-group"><label class="field-label" for="enq-px-r">Reg plate</label><input id="enq-px-r" class="input" type="text" placeholder="AB17 CDE"/></div></div></div>
+                      <div class="comments-toggle-wrap"><button id="t-com" type="button" class="comments-toggle" aria-expanded="false">${ICONS.plus}<span>Add comments</span></button><div id="com-box" class="hidden" style="margin-top:10px"><label class="sr-only" for="enq-com">Comments</label><textarea id="enq-com" class="textarea" placeholder="Ask about history, delivery, or viewing availability."></textarea></div></div>
+                      <label class="check-label"><input id="enq-alerts" type="checkbox" checked/><span>Email me new results for my search</span></label>
+                      <p id="enq-err" class="form-error hidden" role="alert"></p>
+                      <button id="enq-sub" type="submit" class="btn btn-primary btn-block">${sold ? "Enquire about similar stock" : "Request information"}</button>
+                      <a href="${esc(telHref(s.phone))}" class="btn btn-outline-muted btn-block tabular">${ICONS.phone}<span>Call ${esc(s.phone)}</span></a>
+                      <p class="consent-copy">By submitting my contact information to AutoValue UK, I agree to receive communications from AutoValue UK, the vehicle’s seller and their agents. If I provide my phone number, I agree to receive calls and text messages (including automated messages). I can opt out at any time. I also agree to the <a href="#terms">Terms of Use</a> and <a href="#privacy">Privacy Policy</a>.</p>
+                    </form>
+                  </div>
+                </aside>
+              </div>
+              ${related.length ? `<section class="related-section"><div class="section-head"><h2 class="section-title">More vehicles available</h2><a href="#cars" class="text-link">View all stock</a></div><div class="cars-grid">${related.map(cardHtml).join("")}</div></section>` : ""}
+            </div>
+          </div>`;
+
+        const openLb = () => { document.getElementById("lightbox").classList.add("is-open"); document.getElementById("lightbox-prev").classList.toggle("hidden", imgs.length <= 1); document.getElementById("lightbox-next").classList.toggle("hidden", imgs.length <= 1); paintGallery(); document.body.style.overflow = "hidden"; };
+        document.getElementById("g-zoom").addEventListener("click", openLb);
+        document.getElementById("g-main").addEventListener("click", openLb);
+        document.getElementById("g-prev")?.addEventListener("click", () => { state.galleryIdx = (state.galleryIdx - 1 + imgs.length) % imgs.length; paintGallery(); });
+        document.getElementById("g-next")?.addEventListener("click", () => { state.galleryIdx = (state.galleryIdx + 1) % imgs.length; paintGallery(); });
+        document.querySelectorAll("[data-ti]").forEach((b) => b.addEventListener("click", () => { state.galleryIdx = Number(b.dataset.ti); paintGallery(); }));
+
+        let apptOpen = false, pxOpen = false, comOpen = false;
+        document.getElementById("t-appt").addEventListener("click", (e) => { apptOpen = !apptOpen; document.getElementById("appt-box").classList.toggle("hidden", !apptOpen); e.currentTarget.setAttribute("aria-expanded", String(apptOpen)); e.currentTarget.innerHTML = `${ICONS.cal}<span>${apptOpen ? "Remove appointment" : "Add appointment"}</span>`; });
+        document.getElementById("t-px").addEventListener("click", (e) => { pxOpen = !pxOpen; document.getElementById("px-box").classList.toggle("hidden", !pxOpen); e.currentTarget.setAttribute("aria-expanded", String(pxOpen)); e.currentTarget.innerHTML = `${ICONS.swap}<span>${pxOpen ? "Remove part exchange" : "Add part exchange"}</span>`; });
+        document.getElementById("t-com").addEventListener("click", (e) => { comOpen = !comOpen; document.getElementById("com-box").classList.toggle("hidden", !comOpen); e.currentTarget.setAttribute("aria-expanded", String(comOpen)); e.currentTarget.innerHTML = `${comOpen ? ICONS.minus : ICONS.plus}<span>Add comments</span>`; });
+
+        document.getElementById("enq-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const err = document.getElementById("enq-err"), sub = document.getElementById("enq-sub");
+          err.classList.add("hidden");
+          const first = document.getElementById("enq-first").value.trim(), last = document.getElementById("enq-last").value.trim();
+          const email = document.getElementById("enq-email").value.trim().toLowerCase(), phone = document.getElementById("enq-phone").value.trim();
+          const post = document.getElementById("enq-post").value.trim().toUpperCase();
+          const pref = [...e.currentTarget.querySelectorAll('input[name="prefer"]:checked')].map((i) => i.value);
+          const digits = phone.replace(/\D/g, ""), fail = (t) => { err.textContent = t; err.classList.remove("hidden"); };
+          if (!first) return fail("Please enter your first name.");
+          if (!last) return fail("Please enter your last name.");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
+          if (phone && digits.length < 7) return fail("Please enter a valid UK phone number.");
+          if ((pref.includes("Call") || pref.includes("Text")) && digits.length < 7) return fail("Please provide a phone number if you prefer a call or text.");
+
+          const rec = {
+            id: window.crypto?.randomUUID ? window.crypto.randomUUID() : "enq-" + Date.now(),
+            car_id: car.id, car_title_snapshot: title, car_price_snapshot: Math.round(Number(car.price) || 0),
+            first_name: first, last_name: last, email, phone, postcode: post, preferred_contact: pref,
+            appointment_date: apptOpen ? document.getElementById("enq-date").value.trim() : "",
+            appointment_time: apptOpen ? document.getElementById("enq-time").value.trim() : "",
+            px_make_model: pxOpen ? document.getElementById("enq-px-m").value.trim() : "",
+            px_year: pxOpen ? document.getElementById("enq-px-y").value.trim() : "",
+            px_mileage: pxOpen ? document.getElementById("enq-px-mi").value.trim() : "",
+            px_registration: pxOpen ? document.getElementById("enq-px-r").value.trim().toUpperCase() : "",
+            comments: comOpen ? document.getElementById("enq-com").value.trim() : "",
+            email_alerts: document.getElementById("enq-alerts").checked,
+            consent_accepted: true, consent_version: CONSENT_VERSION, status: "new", admin_notes: "", created_at: new Date().toISOString()
+          };
+          sub.disabled = true; sub.textContent = "Sending...";
+          if (state.sb) {
+            try {
+              const { id: _i, admin_notes: _n, created_at: _c, ...payload } = rec;
+              const { error } = await state.sb.from("car_enquiries").insert(payload);
+              if (error) throw error;
+            } catch (ex) { sub.disabled = false; sub.textContent = sold ? "Enquire about similar stock" : "Request information"; return fail("Could not send your enquiry right now. Please call or WhatsApp us directly."); }
+          }
+          const all = readLS(KEYS.enquiries, []); all.unshift(rec); writeLS(KEYS.enquiries, all); sync?.postMessage({ type: "enquiries" });
+          const waFollow = waUrl(s.whatsapp, [`Hello ${s.business_name}, I just submitted an enquiry for the ${title}.`, `Name: ${first} ${last}`, rec.appointment_date ? `Appointment: ${rec.appointment_date} ${rec.appointment_time}` : "", rec.px_make_model ? `Part exchange: ${rec.px_make_model} ${rec.px_registration}` : ""].filter(Boolean).join("\n"));
+          document.getElementById("enq-panel").innerHTML = `<h2 class="enquiry-heading">Request information</h2><div class="form-success"><div style="display:flex;gap:10px;align-items:flex-start">${ICONS.check}<div><p style="font-weight:600;color:var(--fg)">Enquiry sent</p><p style="margin-top:4px;font-size:0.875rem;color:var(--muted)">Thank you, ${esc(first)}. We have received your enquiry for the ${esc(title)}.</p></div></div><a href="${esc(waFollow)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">${ICONS.wa}<span>Continue on WhatsApp</span></a><button id="enq-again" type="button" class="btn btn-outline-muted btn-block">Send another enquiry</button></div>`;
+          document.getElementById("enq-again").addEventListener("click", () => renderDetail(car.id));
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function renderLegal(type) {
+        const s = state.settings, isTerms = type === "terms";
+        document.getElementById("app").innerHTML = `
+          <div class="container page-pad legal-wrap">
+            <a href="#home" class="back-link">${ICONS.chevL}<span>Back to home</span></a>
+            <h1 class="section-title" style="margin-top:20px">${isTerms ? "Terms of Use" : "Privacy Policy"}</h1>
+            <p class="section-desc">Last updated: 26 December 2026</p>
+            ${isTerms ? `
+              <div class="legal-section"><h2>About this website</h2><p>Operated by ${esc(s.business_name)}. By using this website or submitting an enquiry, you agree to these terms and our <a href="#privacy">Privacy Policy</a>.</p></div>
+              <div class="legal-section"><h2>Vehicle listings and pricing</h2><p>Listings, mileage, and GBP (&pound;) prices are provided for general information and do not form a binding offer of sale. Please confirm availability before travelling.</p></div>
+              <div class="legal-section"><h2>Enquiries and communications</h2><p>By submitting my contact information to AutoValue UK, I agree to receive communications from AutoValue UK, the vehicle’s seller and their agents. If I provide my phone number, I agree to receive calls and text messages (including automated messages). I can opt out at any time. I also agree to the Terms of Use and Privacy Policy.</p></div>
+            ` : `
+              <div class="legal-section"><h2>Information we collect</h2><p>When you submit an enquiry, we collect your name, email address, phone number, postcode, contact preferences, requested appointment, optional part exchange details, and comments.</p></div>
+              <div class="legal-section"><h2>How we use your details</h2><p>We use these details to respond to your enquiry, arrange viewings, quote part exchanges, and send stock alerts if selected.</p></div>
+              <div class="legal-section"><h2>Opting out and your rights</h2><p>To opt out or request deletion of your data, email <a href="mailto:${esc(s.email)}">${esc(s.email)}</a> or call <span class="tabular">${esc(s.phone)}</span>.</p></div>
+            `}
+          </div>`;
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function checkEntryModal(view) {
+        let ok = false; try { ok = localStorage.getItem(KEYS.consent) === "accepted"; } catch (e) {}
+        const show = !ok && view !== "terms" && view !== "privacy";
+        document.getElementById("entry-modal").classList.toggle("is-open", show);
+        document.body.style.overflow = (show || document.getElementById("lightbox").classList.contains("is-open")) ? "hidden" : "";
+      }
+
+      function closeDrawer() {
+        document.getElementById("mobile-drawer").classList.remove("is-open");
+        document.getElementById("menu-toggle").setAttribute("aria-expanded", "false");
+        document.getElementById("menu-icon-open").classList.remove("hidden");
+        document.getElementById("menu-icon-close").classList.add("hidden");
+      }
+
+      function renderRoute() {
+        state.disposeHero3D?.(); state.disposeHero3D = null;
+        closeDrawer();
+        const r = parseRoute();
+        if (r.view === "home") renderHome(r.scrollTarget);
+        else if (r.view === "cars") renderCars(r.params);
+        else if (r.view === "detail") renderDetail(r.id);
+        else if (r.view === "terms") renderLegal("terms");
+        else if (r.view === "privacy") renderLegal("privacy");
+        syncHeader(r.view); checkEntryModal(r.view);
+      }
+
+      document.getElementById("menu-toggle").addEventListener("click", (e) => {
+        const open = document.getElementById("mobile-drawer").classList.toggle("is-open");
+        e.currentTarget.setAttribute("aria-expanded", String(open));
+        document.getElementById("menu-icon-open").classList.toggle("hidden", open);
+        document.getElementById("menu-icon-close").classList.toggle("hidden", !open);
+        syncHeader(parseRoute().view);
+      });
+      document.querySelectorAll("[data-close-drawer]").forEach((el) => el.addEventListener("click", closeDrawer));
+      document.getElementById("entry-accept-btn").addEventListener("click", () => { try { localStorage.setItem(KEYS.consent, "accepted"); } catch (e) {} document.getElementById("entry-modal").classList.remove("is-open"); document.body.style.overflow = ""; });
+      document.getElementById("entry-decline-btn").addEventListener("click", () => { try { localStorage.removeItem(KEYS.consent); } catch (e) {} window.location.href = DECLINE_REDIRECT_URL; });
+
+      const closeLb = () => { document.getElementById("lightbox").classList.remove("is-open"); checkEntryModal(parseRoute().view); };
+      document.getElementById("lightbox-close").addEventListener("click", closeLb);
+      document.getElementById("lightbox-prev").addEventListener("click", () => { if (state.gallery.length > 1) { state.galleryIdx = (state.galleryIdx - 1 + state.gallery.length) % state.gallery.length; paintGallery(); } });
+      document.getElementById("lightbox-next").addEventListener("click", () => { if (state.gallery.length > 1) { state.galleryIdx = (state.galleryIdx + 1) % state.gallery.length; paintGallery(); } });
+      window.addEventListener("keydown", (e) => {
+        if (!document.getElementById("lightbox").classList.contains("is-open")) return;
+        if (e.key === "Escape") closeLb();
+        if (e.key === "ArrowLeft" && state.gallery.length > 1) { state.galleryIdx = (state.galleryIdx - 1 + state.gallery.length) % state.gallery.length; paintGallery(); }
+        if (e.key === "ArrowRight" && state.gallery.length > 1) { state.galleryIdx = (state.galleryIdx + 1) % state.gallery.length; paintGallery(); }
+      });
+      window.addEventListener("scroll", () => syncHeader(parseRoute().view), { passive: true });
+      window.addEventListener("hashchange", renderRoute);
+      window.addEventListener("storage", (e) => { if ([KEYS.settings, KEYS.brands, KEYS.cars, KEYS.supabase].includes(e.key)) initSupabase().then(loadAll).then(renderRoute); });
+
+      initSupabase().then(loadAll).then(renderRoute);
+    })();
+  </script>
+</body>
+</html>
