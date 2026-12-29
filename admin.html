@@ -380,6 +380,16 @@
         measurementId: "G-JHSVX2034P"
       };
 
+      /* =====================================================================
+       * SUPABASE STORAGE CONFIG (Free image hosting without credit card)
+       * Bucket 'cars' must be set to Public in Supabase Storage.
+       * ===================================================================== */
+      const SUPABASE_CONFIG = {
+        url: "https://iwjwvahiqqchozpauzhs.supabase.co",
+        key: "sb_publishable_cEDWCee3orHw4oveK9k6QQ_nAZ8DLaP",
+        bucket: "cars"
+      };
+
       const FIREBASE_CDN = "https://www.gstatic.com/firebasejs/10.12.2";
 
       /* Shared storage keys matching index.html */
@@ -591,6 +601,43 @@
           r.onerror = () => reject(r.error);
           r.readAsDataURL(blob);
         });
+      }
+
+      /* Supabase Storage helpers */
+      async function supabaseUploadFile(path, file) {
+        const base = SUPABASE_CONFIG.url.replace(/\/+$/, "");
+        const bucket = encodeURIComponent(SUPABASE_CONFIG.bucket);
+        const safePath = path.split("/").map(encodeURIComponent).join("/");
+        const uploadUrl = `${base}/storage/v1/object/${bucket}/${safePath}`;
+        const res = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_CONFIG.key,
+            "Authorization": `Bearer ${SUPABASE_CONFIG.key}`,
+            "Content-Type": file.type || "image/jpeg",
+            "x-upsert": "true"
+          },
+          body: file
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`Supabase (${res.status}): ${errText || res.statusText}`);
+        }
+        return `${base}/storage/v1/object/public/${bucket}/${safePath}`;
+      }
+
+      async function supabaseDeleteFile(path) {
+        const base = SUPABASE_CONFIG.url.replace(/\/+$/, "");
+        const bucket = encodeURIComponent(SUPABASE_CONFIG.bucket);
+        const safePath = path.split("/").map(encodeURIComponent).join("/");
+        const delUrl = `${base}/storage/v1/object/${bucket}/${safePath}`;
+        await fetch(delUrl, {
+          method: "DELETE",
+          headers: {
+            "apikey": SUPABASE_CONFIG.key,
+            "Authorization": `Bearer ${SUPABASE_CONFIG.key}`
+          }
+        }).catch(() => {});
       }
 
       const state = {
@@ -818,7 +865,6 @@
           fs.getDocs(fs.query(fs.collection(db, "login_logs"), fs.orderBy("created_at", "desc"), fs.limit(100))).catch(() => ({ docs: [] }))
         ]);
 
-        // Auto-seed starter brands, cars, and settings ONCE on a brand-new empty database
         if (!sSnap.exists() && bSnap.docs.length === 0 && cSnap.docs.length === 0) {
           try {
             const batch = fs.writeBatch(db);
@@ -975,7 +1021,7 @@
               <div class="field"><label class="label" for="fb-pass">Admin password</label><input id="fb-pass" class="input" type="password" required autocomplete="current-password"/></div>
               <label class="check-row"><input id="fb-remember" type="checkbox"${state.rememberMe ? " checked" : ""}/><span>Keep me signed in on this device (remember login)</span></label>
               <button type="submit" class="btn btn-primary btn-block">Sign in with Firebase</button>
-              <p class="hint">Every login and logout is recorded in Firestore <code>login_logs</code>. For customers on other devices, paste your config inside <code>DEFAULT_FIREBASE_CONFIG</code> in both HTML files.</p>
+              <p class="hint">Every login and logout is recorded in Firestore <code>login_logs</code>. Photos are uploaded to Supabase Storage.</p>
             </form>`;
         } else if (!localAuth) {
           bodyHtml = `
@@ -1325,7 +1371,7 @@
               <div class="page-head" style="gap:10px">
                 <div>
                   <h2 class="panel-title tabular">Photos (${photoCount} / ${MAX_IMAGES})</h2>
-                  <p class="hint">Upload JPG, PNG, or WebP images (${state.mode === "firebase" ? "Firebase Storage" : "Local IndexedDB"}) or paste an image URL below.</p>
+                  <p class="hint">Upload JPG, PNG, or WebP images (${state.mode === "firebase" ? "Supabase Storage" : "Local IndexedDB"}) or paste an image URL below.</p>
                 </div>
                 <input id="cf-files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only"/>
                 <button type="button" id="cf-upload-btn" class="btn btn-outline">${ICONS.upload}<span>Upload photos</span></button>
@@ -1542,8 +1588,8 @@
           </form>
 
           <section class="panel panel-pad">
-            <h2 class="panel-title">Firebase connection</h2>
-            <p class="hint" style="margin-top:6px">Current mode: <strong>${state.mode === "firebase" ? `Live Firebase (${esc(state.fbConfig?.projectId || "")})` : "Local IndexedDB storage"}</strong>.${hasHardcodedCfg ? " Config is loaded from DEFAULT_FIREBASE_CONFIG inside the HTML file (recommended for all devices)." : " To make index.html sync on customers' devices too, paste your Firebase config into DEFAULT_FIREBASE_CONFIG in both HTML files."}</p>
+            <h2 class="panel-title">Firebase &amp; Supabase connection</h2>
+            <p class="hint" style="margin-top:6px">Database mode: <strong>${state.mode === "firebase" ? `Live Firebase (${esc(state.fbConfig?.projectId || "")})` : "Local IndexedDB storage"}</strong>. Photo uploads go to <strong>Supabase Storage (${esc(SUPABASE_CONFIG.bucket)})</strong>.</p>
             ${!hasHardcodedCfg ? `
               <form id="fb-cfg-form" class="form-grid-2" style="margin-top:16px;align-items:end">
                 <div class="field"><label class="label" for="cfg-apiKey">API Key</label><input id="cfg-apiKey" class="input" type="text" value="${esc(cfg.apiKey || "")}"/></div>
@@ -1633,7 +1679,6 @@
         let nextOrder = current.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), -1) + 1;
 
         if (state.mode === "firebase" && state.fb) {
-          const { st, storage } = state.fb;
           const uploadedPaths = [];
           const added = [];
           let done = 0;
@@ -1642,13 +1687,12 @@
               const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
               const imgId = uid();
               const path = `car-images/${carId}/${imgId}.${ext}`;
-              const storageRef = st.ref(storage, path);
-              await st.uploadBytes(storageRef, file, { contentType: file.type });
-              const url = await st.getDownloadURL(storageRef);
+              const url = await supabaseUploadFile(path, file);
               uploadedPaths.push(path);
               added.push({
                 id: imgId,
                 car_id: carId,
+                storage_provider: "supabase",
                 storage_path: path,
                 url,
                 sort_order: nextOrder++,
@@ -1662,9 +1706,9 @@
             await saveCarImagesFirebase(carId, current.concat(added));
           } catch (err) {
             for (const p of uploadedPaths) {
-              try { await st.deleteObject(st.ref(storage, p)); } catch (e) {}
+              await supabaseDeleteFile(p);
             }
-            throw new Error("Photo upload failed (check Firebase Storage & rules): " + (err?.message || err));
+            throw new Error("Photo upload failed (check Supabase bucket 'cars' & policies): " + (err?.message || err));
           }
           return;
         }
@@ -1819,7 +1863,9 @@
             if (state.mode === "firebase" && state.fb) {
               const { fs, db, st, storage } = state.fb;
               for (const img of target?.images || []) {
-                if (img.storage_path) {
+                if (img.storage_provider === "supabase" && img.storage_path) {
+                  await supabaseDeleteFile(img.storage_path);
+                } else if (img.storage_path) {
                   try { await st.deleteObject(st.ref(storage, img.storage_path)); } catch (ex) {}
                 }
               }
@@ -1976,7 +2022,9 @@
           if (target.is_cover && remaining[0]) remaining[0].is_cover = true;
           try {
             if (state.mode === "firebase" && state.fb) {
-              if (target.storage_path) {
+              if (target.storage_provider === "supabase" && target.storage_path) {
+                await supabaseDeleteFile(target.storage_path);
+              } else if (target.storage_path) {
                 try { await state.fb.st.deleteObject(state.fb.st.ref(state.fb.storage, target.storage_path)); } catch (ex) {}
               }
               await saveCarImagesFirebase(car.id, remaining);
