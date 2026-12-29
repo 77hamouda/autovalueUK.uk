@@ -432,11 +432,31 @@
     (function () {
       "use strict";
 
+      /* =====================================================================
+       * PASTE YOUR FIREBASE WEB APP CONFIG HERE (SAME IN index.html & admin.html)
+       * Get it from: Firebase Console -> Project Settings -> Your apps (Web </>)
+       * Leaving these empty uses Local Mode (this browser only).
+       * ===================================================================== */
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDiE2ytHhLBjl_8798XCrsKw5D3swkIEss",
+        authDomain: "auto-value-uk.firebaseapp.com",
+        projectId: "auto-value-uk",
+        storageBucket: "auto-value-uk.firebasestorage.app",
+        messagingSenderId: "265509489709",
+        appId: "1:265509489709:web:ecd3a3b6f66d2a922bbca4",
+        measurementId: "G-JHSVX2034P"
+      };
+
+      const FIREBASE_CDN = "https://www.gstatic.com/firebasejs/10.12.2";
       const DECLINE_REDIRECT_URL = "https://www.google.com/search?sca_esv=a65b92b106851254&sxsrf=AKL5yDjYCZjCTnNTQrfhLnYEIpp3Kz3ZQw:1798320398620&udm=2&fbs=ACAhTvzltjLss1KfIvcWFn2pvDmejVJjPCLLiMenV_dMnkpCat2IvVQic81RWK2LEJgvNkHlV7qeAiOzTfrHRHzyBb9BT4qTv7h2Zp5_DqrI1Wxa0XnsfW6i8aiPVqt1oJ85mWAW_b_nxjdPdohjGCZMhXk6OaksX52LIll87hbihAb6pS233DuUG6MWUS_36zC58WEEK7ZaateCoY5TxKxoefBoaow2OJgBDrjcokzuA4M8vBaxcrawZ1iQAkkqr89Tmxe64-SQm9Rhl_S9N7Ee07-R1VdDCw&q=cats&sa=X&ved=2ahUKEwjQ5bTEgfKYAxX-b0EAHRH0ASYQtKgLegQIHBAB&biw=1366&bih=633&dpr=1";
-      const DEFAULT_SUPABASE_CONFIG = { url: "", anonKey: "" };
+
       const KEYS = {
-        settings: "avuk_settings_v1", brands: "avuk_brands_v1", cars: "avuk_cars_v1",
-        enquiries: "avuk_enquiries_v1", supabase: "avuk_supabase_config_v1", consent: "avuk_entry_consent_2026_12_26"
+        settings: "avuk_settings_v1",
+        brands: "avuk_brands_v1",
+        cars: "avuk_cars_v1",
+        enquiries: "avuk_enquiries_v1",
+        firebase: "avuk_firebase_config_v1",
+        consent: "avuk_entry_consent_2026_12_26"
       };
       const IDB_NAME = "avuk_media_db", IDB_STORE = "images", IDB_VERSION = 1;
       const CONSENT_VERSION = "2026-12-26";
@@ -502,16 +522,30 @@
 
       const state = {
         settings: Object.assign({}, DEFAULT_SETTINGS),
-        brands: [], cars: [], sb: null, gallery: [], galleryIdx: 0, galleryTitle: "",
-        mobileFiltersOpen: false, heroFocus: "all", disposeHero3D: null,
-        financePrice: 25000, stats: generateRandomStats()
+        brands: [],
+        cars: [],
+        fb: null,
+        fbUnsubs: [],
+        fbKey: "",
+        gallery: [],
+        galleryIdx: 0,
+        galleryTitle: "",
+        mobileFiltersOpen: false,
+        heroFocus: "all",
+        disposeHero3D: null,
+        financePrice: 25000,
+        stats: generateRandomStats()
       };
 
       let sync = null;
       try {
         if ("BroadcastChannel" in window) {
           sync = new BroadcastChannel("avuk_sync");
-          sync.onmessage = () => initSupabase().then(loadAll).then(renderRoute);
+          sync.onmessage = () => {
+            initFirebase().then((connected) => {
+              if (!connected) return loadLocal().then(renderRoute);
+            });
+          };
         }
       } catch (e) {}
 
@@ -970,34 +1004,152 @@
         if (!localStorage.getItem(KEYS.cars)) writeLS(KEYS.cars, DEFAULT_CARS);
         if (!localStorage.getItem(KEYS.enquiries)) writeLS(KEYS.enquiries, []);
       };
-      const loadScript = (src) => new Promise((res, rej) => {
-        if (window.supabase?.createClient) return res();
-        const s = document.createElement("script"); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s);
-      });
 
-      async function initSupabase() {
-        const saved = readLS(KEYS.supabase, null);
-        const cfg = saved?.url && saved?.anonKey ? saved : (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey ? DEFAULT_SUPABASE_CONFIG : null);
-        if (!cfg) { state.sb = null; return; }
-        try { await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); state.sb = window.supabase.createClient(cfg.url, cfg.anonKey); }
-        catch (e) { state.sb = null; }
+      function getFirebaseConfig() {
+        if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+          return DEFAULT_FIREBASE_CONFIG;
+        }
+        const saved = readLS(KEYS.firebase, null);
+        if (saved?.apiKey && saved?.projectId) return saved;
+        return null;
       }
 
-      async function loadAll() {
-        seedLocal();
-        if (state.sb) {
-          try {
-            const [sRes, bRes, cRes] = await Promise.all([
-              state.sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
-              state.sb.from("brands").select("*").order("sort_order", { ascending: true }).order("name", { ascending: true }),
-              state.sb.from("cars").select("id,brand_id,model,year,mileage,fuel_type,gearbox,price,status,colour,engine_size,body_type,description,featured,deal_label,deal_note,created_at,images:car_images(id,url,sort_order,is_cover)").order("created_at", { ascending: false })
-            ]);
-            if (sRes.data) state.settings = Object.assign({}, DEFAULT_SETTINGS, sRes.data);
-            if (Array.isArray(bRes.data)) state.brands = bRes.data;
-            if (Array.isArray(cRes.data)) state.cars = cRes.data;
-            return applyChrome();
-          } catch (e) {}
+      function detachFirebaseListeners() {
+        state.fbUnsubs.forEach((u) => { try { u(); } catch (e) {} });
+        state.fbUnsubs = [];
+      }
+
+      let rtTimer = 0;
+      function scheduleRealtimeRefresh(source) {
+        clearTimeout(rtTimer);
+        rtTimer = setTimeout(() => {
+          applyChrome();
+          const r = parseRoute();
+          const active = document.activeElement;
+          const isEditingForm = active && (active.closest?.("#enq-form") || active.closest?.("#finance-form") || active.id === "cars-q");
+          if (r.view === "home") {
+            const heroH1 = document.querySelector(".hero-title");
+            const heroSub = document.querySelector(".hero-sub");
+            if (heroH1) heroH1.textContent = state.settings.hero_headline;
+            if (heroSub) heroSub.textContent = state.settings.hero_subheadline || "";
+            if (source === "brands" || source === "cars") {
+              updateHomeDynamicSections();
+            }
+            return;
+          }
+          if (r.view === "detail" && isEditingForm) return;
+          if (r.view === "cars" && isEditingForm) return;
+          renderRoute(true);
+        }, 80);
+      }
+
+      function updateHomeDynamicSections() {
+        const featured = getSortedFeaturedCars();
+        const brandsWrap = document.getElementById("brands-section-grid");
+        if (brandsWrap) {
+          const tiles = buildBrandTilesHtml();
+          brandsWrap.innerHTML = tiles ? `<div class="brands-grid">${tiles}</div>` : `<p class="section-desc">Brands are being updated shortly.</p>`;
         }
+        const stockWrap = document.getElementById("home-stock-grid");
+        if (stockWrap) {
+          stockWrap.innerHTML = featured.length ? `<div class="cars-grid">${featured.map(cardHtml).join("")}</div>` : `<div class="empty-block"><p class="section-desc">New vehicles arriving soon.</p></div>`;
+        }
+      }
+
+      async function initFirebase() {
+        const cfg = getFirebaseConfig();
+        if (!cfg) {
+          detachFirebaseListeners();
+          state.fb = null;
+          state.fbKey = "";
+          return false;
+        }
+        const cfgKey = `${cfg.projectId}|${cfg.apiKey}`;
+        if (state.fb && state.fbKey === cfgKey && state.fbUnsubs.length) {
+          return true;
+        }
+        detachFirebaseListeners();
+        try {
+          const [appMod, fsMod] = await Promise.all([
+            import(`${FIREBASE_CDN}/firebase-app.js`),
+            import(`${FIREBASE_CDN}/firebase-firestore.js`)
+          ]);
+          const appName = "avuk-client";
+          const existing = appMod.getApps().find((a) => a.name === appName);
+          const app = existing || appMod.initializeApp(cfg, appName);
+          const db = fsMod.getFirestore(app);
+          state.fb = { app, db, fs: fsMod };
+          state.fbKey = cfgKey;
+
+          // Load initial snapshot first so first render has real data
+          const [sSnap, bSnap, cSnap] = await Promise.all([
+            fsMod.getDoc(fsMod.doc(db, "site_settings", "main")).catch(() => ({ exists: () => false })),
+            fsMod.getDocs(fsMod.collection(db, "brands")).catch(() => ({ docs: [] })),
+            fsMod.getDocs(fsMod.collection(db, "cars")).catch(() => ({ docs: [] }))
+          ]);
+          const dbUninitialized = !sSnap.exists() && bSnap.docs.length === 0 && cSnap.docs.length === 0;
+          if (sSnap.exists()) {
+            state.settings = Object.assign({}, DEFAULT_SETTINGS, sSnap.data());
+          }
+          state.brands = dbUninitialized
+            ? DEFAULT_BRANDS.slice()
+            : bSnap.docs
+                .map((d) => Object.assign({ id: d.id }, d.data()))
+                .sort((a, b) => ((Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)) || String(a.name).localeCompare(String(b.name)));
+          state.cars = dbUninitialized
+            ? DEFAULT_CARS.slice()
+            : cSnap.docs
+                .map((d) => Object.assign({ id: d.id }, d.data()))
+                .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+
+          applyChrome();
+
+          // Attach real-time cross-device listeners (skip initial duplicate callback)
+          let initS = true, initB = true, initC = true;
+          let hasLiveData = !dbUninitialized;
+          state.fbUnsubs.push(
+            fsMod.onSnapshot(fsMod.doc(db, "site_settings", "main"), (snap) => {
+              if (initS) { initS = false; return; }
+              if (snap.exists()) {
+                hasLiveData = true;
+                state.settings = Object.assign({}, DEFAULT_SETTINGS, snap.data());
+                scheduleRealtimeRefresh("settings");
+              }
+            }, (err) => console.warn("Settings sync error:", err)),
+            fsMod.onSnapshot(fsMod.collection(db, "brands"), (snap) => {
+              if (initB) { initB = false; return; }
+              if (snap.docs.length > 0 || hasLiveData) {
+                hasLiveData = true;
+                state.brands = snap.docs
+                  .map((d) => Object.assign({ id: d.id }, d.data()))
+                  .sort((a, b) => ((Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)) || String(a.name).localeCompare(String(b.name)));
+                scheduleRealtimeRefresh("brands");
+              }
+            }, (err) => console.warn("Brands sync error:", err)),
+            fsMod.onSnapshot(fsMod.collection(db, "cars"), (snap) => {
+              if (initC) { initC = false; return; }
+              if (snap.docs.length > 0 || hasLiveData) {
+                hasLiveData = true;
+                state.cars = snap.docs
+                  .map((d) => Object.assign({ id: d.id }, d.data()))
+                  .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+                scheduleRealtimeRefresh("cars");
+              }
+            }, (err) => console.warn("Cars sync error:", err))
+          );
+
+          return true;
+        } catch (e) {
+          console.error("Firebase init failed, falling back to local mode:", e);
+          detachFirebaseListeners();
+          state.fb = null;
+          state.fbKey = "";
+          return false;
+        }
+      }
+
+      async function loadLocal() {
+        seedLocal();
         state.settings = Object.assign({}, DEFAULT_SETTINGS, readLS(KEYS.settings, DEFAULT_SETTINGS));
         state.brands = readLS(KEYS.brands, DEFAULT_BRANDS).slice().sort((a, b) => ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.name).localeCompare(String(b.name)));
         state.cars = readLS(KEYS.cars, DEFAULT_CARS).slice().sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
@@ -1060,6 +1212,12 @@
           </a>`;
       };
 
+      const getSortedFeaturedCars = () => state.cars.slice().sort((a, b) => (Boolean(a.featured) !== Boolean(b.featured) ? (a.featured ? -1 : 1) : 0) || (a.status !== b.status ? (a.status === "available" ? -1 : 1) : 0) || String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0, 6);
+      const buildBrandTilesHtml = () => state.brands.map((b) => {
+        const n = state.cars.filter((c) => c.brand_id === b.id && c.status === "available").length;
+        return `<a href="#cars?brand=${encodeURIComponent(b.slug)}" class="brand-tile"><div class="brand-tile-top">${brandMarkHtml(b, "brand-mark-tile")}<span class="brand-tile-arrow">${ICONS.arrUR}</span></div><div><p class="brand-tile-name">${esc(b.name)}</p><span class="brand-tile-count tabular">${n} ${n === 1 ? "car" : "cars"} available</span></div></a>`;
+      }).join("");
+
       function parseRoute() {
         const [path, qs] = (window.location.hash || "#home").replace(/^#/, "").split("?");
         const params = new URLSearchParams(qs || "");
@@ -1083,11 +1241,8 @@
 
       function renderHome(scrollTarget) {
         const s = state.settings, st = state.stats;
-        const featured = state.cars.slice().sort((a, b) => (Boolean(a.featured) !== Boolean(b.featured) ? (a.featured ? -1 : 1) : 0) || (a.status !== b.status ? (a.status === "available" ? -1 : 1) : 0) || String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0, 6);
-        const tiles = state.brands.map((b) => {
-          const n = state.cars.filter((c) => c.brand_id === b.id && c.status === "available").length;
-          return `<a href="#cars?brand=${encodeURIComponent(b.slug)}" class="brand-tile"><div class="brand-tile-top">${brandMarkHtml(b, "brand-mark-tile")}<span class="brand-tile-arrow">${ICONS.arrUR}</span></div><div><p class="brand-tile-name">${esc(b.name)}</p><span class="brand-tile-count tabular">${n} ${n === 1 ? "car" : "cars"} available</span></div></a>`;
-        }).join("");
+        const featured = getSortedFeaturedCars();
+        const tiles = buildBrandTilesHtml();
         const calcInit = computeFinance(state.financePrice, 6.5, 5, 5000);
 
         document.getElementById("app").innerHTML = `
@@ -1113,7 +1268,7 @@
           <section id="brands-section" class="section section-bordered">
             <div class="container">
               <div class="section-head"><h2 class="section-title">Browse by brand</h2><a href="#cars" class="text-link"><span>View all inventory</span>${ICONS.arrUR}</a></div>
-              ${tiles ? `<div class="brands-grid">${tiles}</div>` : `<p class="section-desc">Brands are being updated shortly.</p>`}
+              <div id="brands-section-grid">${tiles ? `<div class="brands-grid">${tiles}</div>` : `<p class="section-desc">Brands are being updated shortly.</p>`}</div>
             </div>
           </section>
 
@@ -1123,7 +1278,7 @@
                 <div><h2 class="section-title">Current stock</h2><p class="section-desc">Clear GBP pricing, verified mileage, and direct phone, text, or WhatsApp enquiries.</p></div>
                 <a href="#cars" class="btn btn-outline btn-sm"><span>See all cars</span>${ICONS.arrR}</a>
               </div>
-              ${featured.length ? `<div class="cars-grid">${featured.map(cardHtml).join("")}</div>` : `<div class="empty-block"><p class="section-desc">New vehicles arriving soon.</p></div>`}
+              <div id="home-stock-grid">${featured.length ? `<div class="cars-grid">${featured.map(cardHtml).join("")}</div>` : `<div class="empty-block"><p class="section-desc">New vehicles arriving soon.</p></div>`}</div>
             </div>
           </section>
 
@@ -1172,6 +1327,27 @@
                     <div><p class="finance-sub-label">Total interest</p><p id="fin-out-interest" class="finance-sub-value tabular">${fmtGBP(calcInit.totalInterest)}</p></div>
                     <div><p class="finance-sub-label">Total payment</p><p id="fin-out-total" class="finance-sub-value tabular">${fmtGBP(calcInit.totalPayment)}</p></div>
                   </div>
+                  <button type="button" id="fin-send-toggle" class="btn btn-inverted btn-block" style="margin-top:24px">Send this quote to our team</button>
+                </div>
+              </div>
+              <div id="fin-lead-box" class="hidden" style="margin:20px auto 0;max-width:940px;background:#fff;border:1px solid var(--border-strong);border-top:3px solid var(--navy);border-radius:12px;padding:24px;box-shadow:var(--shadow-card)">
+                <h3 style="font-size:1.05rem;font-weight:700;color:var(--fg)">Send this finance estimate to ${esc(s.business_name)}</h3>
+                <p id="fin-lead-summary" class="section-desc tabular" style="margin-top:4px;font-size:0.875rem"></p>
+                <form id="fin-lead-form" style="margin-top:16px;display:flex;flex-direction:column;gap:14px" novalidate>
+                  <div class="three-col">
+                    <div class="field-group"><label for="fin-name" class="field-label">Full name</label><input id="fin-name" class="input" type="text" required placeholder="Your name" /></div>
+                    <div class="field-group"><label for="fin-phone" class="field-label">Phone number</label><input id="fin-phone" class="input tabular" type="tel" placeholder="07770 000 000" /></div>
+                    <div class="field-group"><label for="fin-email" class="field-label">Email address</label><input id="fin-email" class="input" type="email" placeholder="you@example.com" /></div>
+                  </div>
+                  <p id="fin-lead-err" class="form-error hidden" role="alert"></p>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                    <button type="submit" id="fin-lead-submit" class="btn btn-primary">Send quote request</button>
+                    <button type="button" id="fin-lead-cancel" class="btn btn-outline-muted">Cancel</button>
+                  </div>
+                </form>
+                <div id="fin-lead-ok" class="hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:8px">
+                  <div style="display:flex;gap:10px;align-items:center;color:#166534;font-weight:600">${ICONS.check}<span>Finance request sent! Our team will contact you shortly.</span></div>
+                  <a id="fin-lead-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${ICONS.wa}<span>Continue on WhatsApp</span></a>
                 </div>
               </div>
               <div class="finance-foot-link"><a href="${esc(waUrl(s.whatsapp, `Hello ${s.business_name}, I would like to discuss financing options for a vehicle.`))}" target="_blank" rel="noopener noreferrer" class="text-link"><span>Learn more about financing</span>${ICONS.arrR}</a></div>
@@ -1197,14 +1373,125 @@
           });
         });
 
+        const getFinValues = () => {
+          const priceVal = document.getElementById("fin-price").value;
+          const rateVal = document.getElementById("fin-rate").value;
+          const termVal = document.getElementById("fin-term").value;
+          const downVal = document.getElementById("fin-down").value;
+          const out = computeFinance(priceVal, rateVal, termVal, downVal);
+          const priceNum = Math.max(0, Number(String(priceVal).replace(/[£,\s]/g, "")) || 0);
+          const downNum = Math.max(0, Math.min(priceNum, Number(String(downVal).replace(/[£,\s]/g, "")) || 0));
+          const rateNum = Math.max(0, Number(String(rateVal).replace(/,/g, ".").replace(/[^\d.]/g, "")) || 0);
+          const termNum = Math.max(1, Math.min(10, Number(String(termVal).replace(/,/g, ".")) || 1));
+          return { priceNum, downNum, rateNum, termNum, out };
+        };
         const updFin = () => {
-          const out = computeFinance(document.getElementById("fin-price").value, document.getElementById("fin-rate").value, document.getElementById("fin-term").value, document.getElementById("fin-down").value);
+          const { priceNum, downNum, rateNum, termNum, out } = getFinValues();
           document.getElementById("fin-out-monthly").textContent = fmtGBP(out.monthly);
           document.getElementById("fin-out-interest").textContent = fmtGBP(out.totalInterest);
           document.getElementById("fin-out-total").textContent = fmtGBP(out.totalPayment);
+          const sum = document.getElementById("fin-lead-summary");
+          if (sum) sum.textContent = `${fmtGBP(priceNum)} price · ${fmtGBP(downNum)} deposit · ${termNum} yr(s) @ ${rateNum}% → ${fmtGBP(out.monthly)}/month (Total: ${fmtGBP(out.totalPayment)})`;
         };
-        document.getElementById("finance-form").addEventListener("submit", (e) => { e.preventDefault(); updFin(); });
+        const openFinLead = () => {
+          updFin();
+          const box = document.getElementById("fin-lead-box");
+          document.getElementById("fin-lead-form").classList.remove("hidden");
+          document.getElementById("fin-lead-ok").classList.add("hidden");
+          document.getElementById("fin-lead-err").classList.add("hidden");
+          box.classList.remove("hidden");
+          box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        document.getElementById("finance-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          openFinLead();
+          const resCard = document.querySelector(".finance-result");
+          if (resCard) {
+            resCard.style.transition = "transform 180ms ease";
+            resCard.style.transform = "scale(1.015)";
+            setTimeout(() => { resCard.style.transform = ""; }, 220);
+          }
+        });
+        document.getElementById("fin-send-toggle").addEventListener("click", openFinLead);
+        document.getElementById("fin-lead-cancel").addEventListener("click", () => document.getElementById("fin-lead-box").classList.add("hidden"));
         ["fin-price", "fin-rate", "fin-term", "fin-down"].forEach((id) => document.getElementById(id).addEventListener("input", updFin));
+
+        document.getElementById("fin-lead-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const err = document.getElementById("fin-lead-err");
+          const sub = document.getElementById("fin-lead-submit");
+          err.classList.add("hidden");
+          const fullName = document.getElementById("fin-name").value.trim();
+          const phone = document.getElementById("fin-phone").value.trim();
+          const email = document.getElementById("fin-email").value.trim().toLowerCase();
+          const fail = (t) => { err.textContent = t; err.classList.remove("hidden"); };
+          if (!fullName) return fail("Please enter your name.");
+          if (!phone && !email) return fail("Please enter your phone number or email address.");
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Please enter a valid email address.");
+
+          const parts = fullName.split(/\s+/);
+          const first = parts[0] || fullName;
+          const last = parts.slice(1).join(" ") || "";
+          const { priceNum, downNum, rateNum, termNum, out } = getFinValues();
+          const summaryTitle = `Finance Quote (${fmtGBP(priceNum)} · ${termNum} yrs @ ${rateNum}%)`;
+          const breakdown = [
+            `Vehicle price: ${fmtGBP(priceNum)}`,
+            `Down payment: ${fmtGBP(downNum)}`,
+            `Interest rate: ${rateNum}%`,
+            `Loan term: ${termNum} year(s)`,
+            `Estimated monthly payment: ${fmtGBP(out.monthly)}/month`,
+            `Total interest: ${fmtGBP(out.totalInterest)}`,
+            `Total payment: ${fmtGBP(out.totalPayment)}`
+          ].join("\n");
+
+          const rec = {
+            id: window.crypto?.randomUUID ? window.crypto.randomUUID() : "fin-" + Date.now(),
+            type: "finance",
+            car_id: "finance-calculator",
+            car_title_snapshot: summaryTitle,
+            car_price_snapshot: Math.round(priceNum),
+            first_name: first,
+            last_name: last,
+            email: email || "",
+            phone: phone || "",
+            postcode: "",
+            preferred_contact: [phone ? "Call" : "", email ? "Email" : ""].filter(Boolean),
+            appointment_date: "",
+            appointment_time: "",
+            px_make_model: "",
+            px_year: "",
+            px_mileage: "",
+            px_registration: "",
+            comments: breakdown,
+            email_alerts: false,
+            consent_accepted: true,
+            consent_version: CONSENT_VERSION,
+            status: "new",
+            admin_notes: "",
+            created_at: new Date().toISOString()
+          };
+
+          sub.disabled = true; sub.textContent = "Sending...";
+          if (state.fb) {
+            try {
+              const { fs, db } = state.fb;
+              const { id: _i, ...payload } = rec;
+              payload.created_at_ts = fs.serverTimestamp();
+              await fs.addDoc(fs.collection(db, "car_enquiries"), payload);
+            } catch (ex) {
+              console.error("Finance enquiry error:", ex);
+              sub.disabled = false; sub.textContent = "Send quote request";
+              return fail("Could not send your quote right now. Please try WhatsApp or call us directly.");
+            }
+          } else {
+            const all = readLS(KEYS.enquiries, []); all.unshift(rec); writeLS(KEYS.enquiries, all); sync?.postMessage({ type: "enquiries" });
+          }
+
+          sub.disabled = false; sub.textContent = "Send quote request";
+          document.getElementById("fin-lead-form").classList.add("hidden");
+          document.getElementById("fin-lead-wa").href = waUrl(s.whatsapp, `Hello ${s.business_name}, I just sent a finance request:\n${breakdown}\nName: ${fullName}`);
+          document.getElementById("fin-lead-ok").classList.remove("hidden");
+        });
 
         if (scrollTarget) {
           requestAnimationFrame(() => {
@@ -1236,7 +1523,7 @@
         return c.toString() ? "#cars?" + c.toString() : "#cars";
       };
 
-      function renderCars(params) {
+      function renderCars(params, preserveScroll) {
         const cur = new URLSearchParams(params.toString()), bSlug = (cur.get("brand") || "").trim().toLowerCase();
         const activeBrand = state.brands.find((b) => b.slug === bSlug);
         const avail = state.cars.filter((c) => c.status === "available").length;
@@ -1284,11 +1571,12 @@
           document.getElementById(id).addEventListener("change", (e) => { e.target.value ? cur.set(key, e.target.value) : cur.delete(key); if (key === "brand") window.location.hash = carsHash(cur); else paint(); });
         });
         document.getElementById("clear-filters").addEventListener("click", () => { window.location.hash = "#cars"; });
-        window.scrollTo({ top: 0, behavior: "auto" });
+        if (!preserveScroll) window.scrollTo({ top: 0, behavior: "auto" });
       }
 
       function paintGallery() {
-        const imgs = state.gallery; if (!imgs.length) return; const i = state.galleryIdx;
+        const imgs = state.gallery; if (!imgs.length) return; const i = Math.min(state.galleryIdx, imgs.length - 1);
+        state.galleryIdx = i;
         const m = document.getElementById("g-main"), c = document.getElementById("g-count");
         if (m) { m.src = imgs[i]; m.alt = `${state.galleryTitle} photo ${i + 1} of ${imgs.length}`; }
         if (c) c.textContent = `${i + 1} / ${imgs.length}`;
@@ -1303,14 +1591,14 @@
         }
       }
 
-      function renderDetail(id) {
+      function renderDetail(id, preserveScroll) {
         const car = state.cars.find((c) => c.id === id);
         if (!car) {
           document.getElementById("app").innerHTML = `<div class="container page-pad"><h1 class="section-title">Vehicle not found</h1><p class="section-desc">This listing may have been sold or removed.</p><div style="margin-top:24px"><a href="#cars" class="btn btn-primary">View Cars</a></div></div>`;
-          return window.scrollTo({ top: 0, behavior: "auto" });
+          return preserveScroll ? undefined : window.scrollTo({ top: 0, behavior: "auto" });
         }
         const s = state.settings, bObj = getBrand(car.brand_id), bName = bObj?.name || "Vehicle", title = getTitle(car), sold = car.status === "sold";
-        const imgs = carImages(car); state.gallery = imgs; state.galleryIdx = 0; state.galleryTitle = title;
+        const imgs = carImages(car); state.gallery = imgs; state.galleryIdx = preserveScroll ? Math.min(state.galleryIdx, imgs.length - 1) : 0; state.galleryTitle = title;
         const msg = enquiryMsg(car), wa = waUrl(s.whatsapp, msg);
         const specs = [["Brand", `${brandMarkHtml(bObj || bName, "brand-mark-tab")}<span>${esc(bName)}</span>`, true], ["Model", car.model, false], ["Year", String(car.year), false], ["Mileage", fmtMiles(car.mileage), false], ["Fuel type", car.fuel_type, false], ["Gearbox", car.gearbox, false], ["Status", sold ? "Sold" : "Available", false]];
         if (car.engine_size) specs.push(["Engine", car.engine_size, false]);
@@ -1327,11 +1615,11 @@
                 <div class="detail-left">
                   <div>
                     <div class="gallery-stage">
-                      <img id="g-main" class="gallery-main" src="${esc(imgs[0])}" alt="${esc(title)} photo 1"/>
+                      <img id="g-main" class="gallery-main" src="${esc(imgs[state.galleryIdx])}" alt="${esc(title)} photo ${state.galleryIdx + 1}"/>
                       <button id="g-zoom" type="button" class="gallery-zoom" aria-label="Full-screen photo view">${ICONS.expand}</button>
                       ${imgs.length > 1 ? `<button id="g-prev" type="button" class="gallery-arrow prev" aria-label="Previous">${ICONS.chevL}</button><button id="g-next" type="button" class="gallery-arrow next" aria-label="Next">${ICONS.chevR}</button>` : ""}
                     </div>
-                    ${imgs.length > 1 ? `<div class="gallery-thumbs-row"><div class="gallery-thumbs">${imgs.map((u, idx) => `<button type="button" class="gallery-thumb${idx === 0 ? " is-active" : ""}" data-ti="${idx}" aria-label="Photo ${idx + 1}"><img src="${esc(u)}" alt="" loading="lazy"/></button>`).join("")}</div><p id="g-count" class="gallery-counter tabular">1 / ${imgs.length}</p></div>` : ""}
+                    ${imgs.length > 1 ? `<div class="gallery-thumbs-row"><div class="gallery-thumbs">${imgs.map((u, idx) => `<button type="button" class="gallery-thumb${idx === state.galleryIdx ? " is-active" : ""}" data-ti="${idx}" aria-label="Photo ${idx + 1}"><img src="${esc(u)}" alt="" loading="lazy"/></button>`).join("")}</div><p id="g-count" class="gallery-counter tabular">${state.galleryIdx + 1} / ${imgs.length}</p></div>` : ""}
                   </div>
                   <section><h2 class="section-title">Vehicle details</h2><dl class="specs-list">${specs.map(([k, v, h]) => `<div class="spec-row"><dt>${esc(k)}</dt><dd class="tabular">${h ? v : esc(v)}</dd></div>`).join("")}</dl></section>
                   <section><h2 class="section-title">Description</h2><p class="prose">${esc(car.description || "Full vehicle details are available on request.")}</p></section>
@@ -1418,19 +1706,25 @@
             consent_accepted: true, consent_version: CONSENT_VERSION, status: "new", admin_notes: "", created_at: new Date().toISOString()
           };
           sub.disabled = true; sub.textContent = "Sending...";
-          if (state.sb) {
+          if (state.fb) {
             try {
-              const { id: _i, admin_notes: _n, created_at: _c, ...payload } = rec;
-              const { error } = await state.sb.from("car_enquiries").insert(payload);
-              if (error) throw error;
-            } catch (ex) { sub.disabled = false; sub.textContent = sold ? "Enquire about similar stock" : "Request information"; return fail("Could not send your enquiry right now. Please call or WhatsApp us directly."); }
+              const { fs, db } = state.fb;
+              const { id: _i, ...payload } = rec;
+              payload.created_at_ts = fs.serverTimestamp();
+              await fs.addDoc(fs.collection(db, "car_enquiries"), payload);
+            } catch (ex) {
+              console.error("Firestore enquiry error:", ex);
+              sub.disabled = false; sub.textContent = sold ? "Enquire about similar stock" : "Request information";
+              return fail("Could not send your enquiry right now. Please call or WhatsApp us directly.");
+            }
+          } else {
+            const all = readLS(KEYS.enquiries, []); all.unshift(rec); writeLS(KEYS.enquiries, all); sync?.postMessage({ type: "enquiries" });
           }
-          const all = readLS(KEYS.enquiries, []); all.unshift(rec); writeLS(KEYS.enquiries, all); sync?.postMessage({ type: "enquiries" });
           const waFollow = waUrl(s.whatsapp, [`Hello ${s.business_name}, I just submitted an enquiry for the ${title}.`, `Name: ${first} ${last}`, rec.appointment_date ? `Appointment: ${rec.appointment_date} ${rec.appointment_time}` : "", rec.px_make_model ? `Part exchange: ${rec.px_make_model} ${rec.px_registration}` : ""].filter(Boolean).join("\n"));
           document.getElementById("enq-panel").innerHTML = `<h2 class="enquiry-heading">Request information</h2><div class="form-success"><div style="display:flex;gap:10px;align-items:flex-start">${ICONS.check}<div><p style="font-weight:600;color:var(--fg)">Enquiry sent</p><p style="margin-top:4px;font-size:0.875rem;color:var(--muted)">Thank you, ${esc(first)}. We have received your enquiry for the ${esc(title)}.</p></div></div><a href="${esc(waFollow)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">${ICONS.wa}<span>Continue on WhatsApp</span></a><button id="enq-again" type="button" class="btn btn-outline-muted btn-block">Send another enquiry</button></div>`;
           document.getElementById("enq-again").addEventListener("click", () => renderDetail(car.id));
         });
-        window.scrollTo({ top: 0, behavior: "auto" });
+        if (!preserveScroll) window.scrollTo({ top: 0, behavior: "auto" });
       }
 
       function renderLegal(type) {
@@ -1467,13 +1761,13 @@
         document.getElementById("menu-icon-close").classList.add("hidden");
       }
 
-      function renderRoute() {
+      function renderRoute(preserveScroll) {
         state.disposeHero3D?.(); state.disposeHero3D = null;
         closeDrawer();
         const r = parseRoute();
-        if (r.view === "home") renderHome(r.scrollTarget);
-        else if (r.view === "cars") renderCars(r.params);
-        else if (r.view === "detail") renderDetail(r.id);
+        if (r.view === "home") renderHome(preserveScroll ? null : r.scrollTarget);
+        else if (r.view === "cars") renderCars(r.params, preserveScroll);
+        else if (r.view === "detail") renderDetail(r.id, preserveScroll);
         else if (r.view === "terms") renderLegal("terms");
         else if (r.view === "privacy") renderLegal("privacy");
         syncHeader(r.view); checkEntryModal(r.view);
@@ -1501,10 +1795,20 @@
         if (e.key === "ArrowRight" && state.gallery.length > 1) { state.galleryIdx = (state.galleryIdx + 1) % state.gallery.length; paintGallery(); }
       });
       window.addEventListener("scroll", () => syncHeader(parseRoute().view), { passive: true });
-      window.addEventListener("hashchange", renderRoute);
-      window.addEventListener("storage", (e) => { if ([KEYS.settings, KEYS.brands, KEYS.cars, KEYS.supabase].includes(e.key)) initSupabase().then(loadAll).then(renderRoute); });
+      window.addEventListener("hashchange", () => renderRoute(false));
+      window.addEventListener("storage", (e) => {
+        if ([KEYS.settings, KEYS.brands, KEYS.cars, KEYS.firebase].includes(e.key)) {
+          initFirebase().then((connected) => {
+            if (!connected) return loadLocal().then(() => renderRoute(true));
+            renderRoute(true);
+          });
+        }
+      });
 
-      initSupabase().then(loadAll).then(renderRoute);
+      initFirebase().then(async (connected) => {
+        if (!connected) await loadLocal();
+        renderRoute(false);
+      });
     })();
   </script>
 </body>
