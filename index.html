@@ -244,8 +244,24 @@
     .detail-right { display: flex; flex-direction: column; gap: 16px; }
     @media (min-width: 1024px) { .detail-right { position: sticky; top: 152px; } }
 
-    .gallery-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: var(--surface); border-radius: 8px; overflow: hidden; }
-    .gallery-main { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+   .gallery-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 460px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gallery-main {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
     .gallery-arrow, .gallery-zoom { position: absolute; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 6px; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
     .gallery-arrow { top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.94); color: var(--fg); }
     .gallery-arrow:hover { background: #fff; color: var(--red); }
